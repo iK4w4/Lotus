@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.ik4w4</groupId>
+    <artifactId>lotus-parent</artifactId>
+    <version>0.1.0</version>
+  </parent>
+
+  <artifactId>lotus-core</artifactId>
+  <name>LotusCore</name>
+  <description>API, GUI, Coins economy, Level, data storage</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>${paper.api.group}</groupId>
+      <artifactId>paper-api</artifactId>
+    </dependency>
+    <!-- Optional integrations, provided scope from Maven repos, never
+         shaded. At runtime the classes load only when the matching
+         plugin (PlaceholderAPI / Vault) is installed. -->
+    <dependency>
+      <groupId>me.clip</groupId>
+      <artifactId>placeholderapi</artifactId>
+      <version>2.11.6</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.github.MilkBowl</groupId>
+      <artifactId>VaultAPI</artifactId>
+      <version>1.7</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>LotusCore-${project.version}-${lotus.tier}</finalName>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+      </resource>
+    </resources>
+  </build>
+</project>

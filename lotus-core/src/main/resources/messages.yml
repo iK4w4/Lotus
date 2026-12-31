@@ -1,0 +1,184 @@
+# LotusCore messages. SkyBlock style: &d&l headers, &f labels,
+# &6 Coins, &a success, &c error, &e commands/click, &7 secondary.
+# LotusCore messages. '&' codes and &#RRGGBB hex colours both work.
+# {placeholders} are filled in. New keys fall back to the bundled
+# defaults, so an old messages.yml keeps working after an update.
+# Optional prefix prepended to single-line messages:
+prefix: ""
+player-only: "&cOnly players can use this command."
+no-permission: "&cYou do not have permission."
+feature-disabled: "&cThat feature is disabled."
+unknown-player: "&cUnknown player: &f{player}&c. They must have joined before."
+invalid-amount: "&cInvalid amount: &f{input}&c. Use a whole number above 0."
+insufficient: "&cYou need &6{amount} {currency}&c, you have &6{balance} {currency}&c."
+balance: "&fPurse: &6{amount} {currency}"
+balance-other: "&f{player} &7purse: &6{amount} {currency}"
+balance-console-usage: "&7Usage: &e/lotus balance &7<player>"
+pay-usage: "&7Usage: &e/lotus pay &7<player> <amount>"
+pay-self: "&cYou cannot pay yourself."
+pay-failed: "&cPayment failed."
+pay-cancelled: "&cPayment was cancelled."
+pay-too-small: "&cMinimum payment is &6{min} {currency}&c."
+pay-too-large: "&cMaximum payment is &6{max} {currency}&c."
+pay-cooldown: "&cWait &f{seconds}s &cbefore paying again."
+pay-sent: "&a✔ Sent &6{amount} {currency} &ato &f{player}&a."
+pay-tax: "&a✔ Sent &6{amount} {currency} &ato &f{player} &7· tax &6{tax} &7· received &6{received}"
+pay-received: "&a✔ Received &6{amount} {currency} &afrom &f{player}&a."
+eco-usage: "&7Usage: &e/lotus eco &7<give|take|set> <player> <amount> &7or &e/lotus eco reset &7<player>"
+eco-failed: "&cEconomy change failed: {reason}"
+eco-done: "&a✔ &f{player} &7balance: &6{amount} {currency}"
+eco-clamped: "&e⚠ Clamped &f{player}&e: asked &6{requested}&e, applied &6{added}&e, bal &6{amount} {currency} &7(max &6{max}&7)"
+reloaded: "&a✔ LotusCore reloaded &7(+{modules} module(s))."
+reload-partial: "&eReload partial: &f{modules} &7module(s) ok, failed &f{failed}&e. Old values stay live there. Fix config, then &e/lotus reload&e."
+# /lotus broadcast <message> (admin/console): the announcement itself is
+# branded in code (✦ LOTUS ✦ + message, no [Server]/[Rcon] prefix).
+broadcast-usage: "&7Usage: &e/lotus broadcast &7<message>"
+difficulty-header: "&d&l✦ Difficulty &7(current: &f{preset}&7)"
+difficulty-row: "&f{preset} &7Skill &bx{skill_xp} &7· Level &bx{level_xp} &7· &6Coins x{coins} &7· Shop &bx{shop_price} &7· Claim &bx{claim_cost}{current}"
+difficulty-note: "&7Table values; config overrides apply on top."
+difficulty-usage: "&7Usage: &e/lotus difficulty &7[super-easy|easy|normal|hard|custom]"
+difficulty-set: "&a✔ Difficulty &f{preset}&a: &7Skill &bx{skill_xp} &7· Level &bx{level_xp} &7· &6Coins x{coins} &7· Shop &bx{shop_price} &7· Claim &bx{claim_cost} &7(+{modules} module(s))"
+difficulty-invalid: "&cUnknown difficulty: &f{input}&c. Use super-easy, easy, normal, hard or custom."
+difficulty-failed: "&cDifficulty {preset} not applied: {reason}"
+difficulty-admin-hint: "&7Admin: &e/lotus difficulty <preset> &7to change it."
+menu-world-blocked: "&cThe menu is disabled in &f{world}&c."
+menu-module-missing: "&c✖ &f{card} &cis not installed &7- it needs &f{module}&7. Owner: add it to &f{folder}/ &7and restart the server."
+level-console-usage: "&7Usage: &e/lotus level &7<player>"
+telekinesis-unlocked: "&d✦ Telekinesis &a✔ unlocked"
+telekinesis-locked: "&d✦ Telekinesis &7unlocks at &bLevel {level}"
+level-info:
+  - "&d&l✦ Level &b{level}&7/{max} &f{player} &7· discount &a{discount}%"
+  - "&fProgress &b{bar} &7{into}/{needed} XP ({percent}%)"
+  - "&fNext &bLevel {next} &7prize &6{prize} {currency} &7· {telekinesis}"
+level-max:
+  - "&d&l✦ Level &b{level}&7/{max} &6&lMAX &f{player}"
+  - "&fShop discount: &a{discount}%"
+# /lotus help is built live from the registered subcommands (Core +
+# modules), grouped player/admin and filtered by the sender's
+# permissions. These keys style it; {usage} {description} per line.
+help-header: "&d&l✦ Lotus &fv{version} &7- &e/lotus <command>"
+help-player-header: "&a&lPlayer commands"
+help-admin-header: "&c&lAdmin commands"
+help-line: "&e{usage} &7- {description}"
+help-line-plain: "&e{usage}"
+unknown-subcommand: "&cUnknown Lotus command: &f{input}&c."
+unknown-subcommand-suggest: "&7Did you mean &e/lotus {suggestion}&7? (&e/lotus help&7 lists yours)"
+unknown-subcommand-hint: "&7Type &e/lotus help &7for your commands."
+short-alias-disabled: "&7Short commands are off here. Use &e/lotus {command}&7."
+version-info:
+  - "&d&l✦ LotusCore &fv{version} &7(API {api})"
+  - "&fDifficulty: &a{difficulty} &7· Currency: &6{currency}"
+  - "&fPlayers known: &b{players}"
+  - "&fModules: &7{modules}"
+player-usage: "&7Usage: &e/lotus player &7<name> [info]"
+player-info:
+  - "&d&l✦ Player &f{player}"
+  - "&fPurse: &6{amount} {currency}"
+  - "&fLevel: &b{level} &7/ {max} &7({xp} XP · discount &a{discount}%&7)"
+  - "&fDifficulty: &a{difficulty} &7(server-wide)"
+  - "&fOnline: &a{online}"
+level-admin-usage: "&7Usage: &e/lotus level admin &7<add|set|reset> <player> [xp|level] &7· legacy &e/lotus level <set|add> <player> <levels>"
+admin-usage: "&d&l✦ Lotus admin &7· &e/lotus admin eco &7<give|take|set|reset> <player> [amount] &7· &e/lotus admin level &7<add|set|reset> ... &7· &e/lotus admin skills &7<add|set|reset|key> ... &7· &e/lotus admin broadcast &7<message>"
+level-invalid: "&cInvalid level: &f{input}&c. Use a whole number from 1 to {max}."
+level-set-done: "&a✔ &f{player} &7Level &b{old} &7-> &b{level}&7, prizes &6+{prize} {currency}"
+level-add-done: "&a✔ &f{player} &7Level &b{old} &7-> &b{level}&7, prizes &6+{prize} {currency}"
+level-add-max: "&f{player} &7is already &6&lMAX &bLevel {level}&7."
+
+gui-level-header-name: "&d&l✦ Level {level} &7/ {max}"
+gui-level-header-lore:
+  - "&7Progress: &b{bar}"
+  - "&7XP: &b{into} &7/ {needed}"
+  - "&7Purse: &6{balance}"
+  - "&7Shop discount: &a{discount}%"
+  - "&7Next prize: &6+{next_prize} {currency}"
+gui-level-header-lore-max:
+  - "&7Progress: &6&lMAX"
+  - "&7Purse: &6{balance}"
+  - "&7Shop discount: &a{discount}%"
+gui-level-name: "&b&lLevel {level}"
+gui-level-name-claimed: "&a&lLevel {level}"
+gui-level-name-next: "&6&lLevel {level}"
+gui-level-name-locked: "&c&lLevel {level}"
+# {prize} is the exact total granted; the milestone line is the
+# part already included in that total, never added on top.
+gui-level-lore:
+  - "&7Prize: &6+{prize} {currency}"
+  - "&7Shop discount: &a{discount}%"
+  - "&7XP needed in total: &b{xp}"
+gui-level-telekinesis-line:
+  - "&d✦ Unlocks Telekinesis here"
+gui-level-milestone-line:
+  - "&d✦ Includes milestone: &6+{bonus}"
+gui-level-claimed:
+  - "&a&l✔ CLAIMED"
+gui-level-next:
+  - "&6&l▶ NEXT PRIZE"
+gui-level-locked:
+  - "&c&l✖ LOCKED"
+# Nav text is standard in code (Back 45 / Previous 47 / page 49 /
+# Next 51 / Close 53 BARRIER) and is not themed from here.
+gui-level-legend-claimed-name: "&a&l✔ CLAIMED"
+gui-level-legend-next-name: "&6&l▶ NEXT PRIZE"
+gui-level-legend-locked-name: "&c&l✖ LOCKED"
+gui-level-legend-claimed-lore:
+  - "&7You already got this prize."
+gui-level-legend-next-lore:
+  - "&7Your next Level prize."
+gui-level-legend-locked-lore:
+  - "&7Reach this Level to earn it."
+gui-level-legend-milestone-name: "&d&l✦ MILESTONE"
+gui-level-legend-milestone-lore:
+  - "&7Extra Coins at this Level."
+  - "&7Emerald block means claimed."
+command-failed: "&cThat command failed. Check the console log."
+# Level-up celebration. {player} {level} {old_level} {levels} {prize}
+# {currency} {milestone}. One aggregated celebration per XP grant.
+levelup-broadcast: "&d&l✦ &f{player} &7reached &b&lLevel {level}&7! Prize &6+{prize} {currency}"
+levelup-milestone:
+  - "&d&m                                        "
+  - "&d&l✦ MILESTONE ✦"
+  - "&f{player} &7reached &b&lLevel {level}&7!"
+  - "&fPrize: &6+{prize} {currency}"
+  - "&d&m                                        "
+levelup-title: "&d&l✦ Level {level} ✦"
+levelup-subtitle: "&fPrize: &6+{prize} {currency}"
+levelup-actionbar: "&d&l✦ Level {level} &7· &6+{prize} {currency}"
+# Multi-level / admin summary (natural multi-level, /lotus level add|set).
+# Per-level lines up to 10 paid levels, grouped ranges above that.
+levelup-summary-header: "&d&l✦ Level {old} -> {level} ✦"
+levelup-summary-total: "&fTotal prize: &6+{prize} {currency}"
+levelup-summary-capped: "&eBalance cap reached: table total was &6{prize} {currency}&e."
+levelup-summary-already-claimed: "&7Prizes for these levels were already claimed."
+levelup-summary-level: "&7Level &b{level}&7: &6+{prize} {currency}"
+levelup-summary-group: "&7Levels &b{from}-{to}&7: &6+{prize} {currency}"
+levelup-summary-discount: "&fShop discount: &a{old_discount}% &7-> &a{discount}%"
+levelup-summary-telekinesis: "&d✦ Telekinesis &a✔ unlocked"
+
+config-usage: "&7Usage: &e/lotus config &7<get|set> <module> <path> [value]"
+config-unknown-module: "&cUnknown module &f{module}&c. Use core, skills, shop, world, enchants, chance or pets."
+config-get: "&7{module} &e{path} &7= &f{value}"
+config-get-default: "&7{module} &e{path} &7not in file, default = &f{value}"
+config-set: "&a✔ &7{module} &e{path} &7= &f{value} &7({reload})"
+config-error: "&c{module} {path}: {reason}"
+
+setup-prompt: "&d&l✦ Lotus &7not set up yet. Run &e/lotus setup &7(1 click)."
+preset-header: "&d&l✦ Server profile &7(current: &f{preset}&7)"
+preset-row: "&f{preset} &7- {description}{current}"
+preset-usage: "&7Usage: &e/lotus preset &7[casual|skyblock|hardcore|minimal|custom] &7or &e/lotus setup"
+preset-invalid: "&cUnknown profile: &f{input}&c. Use casual, skyblock, hardcore, minimal or custom."
+preset-applied: "&a✔ Profile &f{preset}&a applied &7({toggles} toggles, {modules} module(s), live)."
+preset-skipped: "&7Skipped (not installed): &f{modules}&7. Install later, then re-apply."
+preset-cancelled: "&cProfile {preset} was cancelled by another plugin."
+preset-failed: "&cProfile {preset} failed to save. Check the console log."
+preset-partial: "&eProfile &f{preset}&e partially applied: {toggles} feature toggle(s) across {modules} module(s). Failed: &f{failed}&e. Check the console log."
+preset-vetoed: "&7{vetoed} toggle(s) vetoed by another plugin, unchanged."
+features-header: "&d&l✦ {module} features"
+features-row: "&f{feature}&7: {state}"
+features-usage: "&7Usage: &e/lotus features &7[module] [feature] [on|off]"
+features-set: "&a✔ &7{module} &f{feature}&a is now {state}&a. Profile: custom."
+features-failed: "&cCould not set {module} {feature}: {reason}"
+item-usage: "&7Usage: &e/lotus item give &7<id> [player] [amount] &7or &e/lotus item list"
+item-list: "&fCustom items: &7{items}"
+item-unknown: "&cUnknown custom item: &f{item}&c. Define it in plugins/LotusCore/custom-items.yml."
+item-no-player: "&cGive a player name (console cannot hold items)."
+item-given: "&a✔ Gave &f{amount}x {item}&a to &f{player}&a."

@@ -1,0 +1,422 @@
+# LotusSkills config. All numbers live here, not in code.
+# DIFFICULTY: every XP/coin value below is the NORMAL preset base.
+# The LotusCore difficulty preset scales grants at award time
+# (skill XP, level XP, coins) - do not bake a preset into these
+# tables. Example: super-easy skillXp x2.6667 turns a 3 XP log
+# into 8 XP; the table still says 3. GUI lore and messages always
+# show the scaled amount actually granted.
+# Free farm by design: no XP caps, no anti-farm, placed blocks count.
+# Every value is validated on load/reload: bad values log a WARN and
+# fall back to a safe default/clamp, they never crash the plugin.
+# All player-facing text lives in messages.yml (& codes + &#RRGGBB hex).
+# Live reload: Core calls reloadLotus() - config, messages, tasks and
+# effects refresh without a restart; player data is untouched.
+
+# Turn whole systems off. Commands/GUI for a disabled system reply with
+# the feature-disabled message; stored player state is kept.
+# Config schema version, migrated automatically by LotusCore.
+# Do not edit by hand.
+config-version: 1
+
+features:
+  quests: true
+  jobs: true
+  telekinesis: true
+  magnet: true
+  streak: true
+  xpfb: true
+  gui: true
+
+# Primary form is /lotus <sub> (LotusCore router): /lotus skills,
+# /lotus quests, /lotus jobs, /lotus streak, /lotus telekinesis,
+# /lotus magnet, /lotus xpfb. Short aliases (/skills, /quests, ...)
+# run the same code. false = short forms reply with the /lotus form;
+# /lotus forms keep working. With an older LotusCore (no router)
+# short forms stay on regardless, so commands never vanish.
+commands:
+  short-aliases: true
+
+skills:
+  max-level: 60
+  creative-no-xp: true
+  daily-bonus-enabled: true
+  # Legacy opt-in, default false: milestone potion effects
+  # (Mining Haste, Farming Regen, Combat Strength, Foraging
+  # Speed, Fishing Water Breathing, Enchanting Night Vision,
+  # Building Resistance) duplicate LotusShop perks - perks own
+  # potion effects. Skill buffs are chance/drop/% only. Set true only to
+  # restore the old permanent milestone effects.
+  effects-enabled: false
+  effect-ambient: true
+  effect-particles: false
+  effect-icon: true
+  # Material of the crate key prize (name/lore in messages.yml).
+  crate-key-material: TRIPWIRE_HOOK
+  # First XP gain in each skill each day gets this bonus percent,
+  # applied on the difficulty-scaled XP amount (100 = double).
+  daily-bonus-percent: 100
+  # Legacy override; delete this line to use messages.yml crate-key-name.
+  #crate-key-name: "&d&lCrate Key"
+  # Common Crate Keys per skill level (PDC tag lotus:crate_key):
+  # 1+1+2+2+3+5 = 14 keys per skill, 98 across all 7 skills.
+  # Keys never difficulty-scale and can never be sold.
+  key-counts: {10: 1, 20: 1, 30: 2, 40: 2, 50: 3, 60: 5}
+  # Legacy form still read when key-counts is absent: a custom
+  # list pays 1 key at each listed level; the old default list
+  # upgrades to the escalating table above.
+  #key-levels: [10, 20, 30, 40, 50, 60]
+  # Milestone item at each emblem level (per skill, so 7 of each
+  # lifetime): Master 30, Grandmaster 45, Eternal 60.
+  milestone-items: {30: "GOLDEN_APPLE:2", 45: "ENCHANTED_GOLDEN_APPLE:1", 60: "TOTEM_OF_UNDYING:1"}
+  # Legacy only (effects-enabled: true): permanent effect
+  # tiers I/II/III at these levels.
+  effect-levels: [10, 30, 60]
+  effects:
+    mining: FAST_DIGGING
+    farming: REGENERATION
+    combat: INCREASE_DAMAGE
+    foraging: SPEED
+    fishing: WATER_BREATHING
+    enchanting: NIGHT_VISION
+    building: DAMAGE_RESISTANCE
+  effect-max-amplifier:
+    farming: 1
+    building: 1
+  emblems:
+    master: 30
+    grandmaster: 45
+    eternal: 60
+  # Curve shapes are normalised to the exact targets below, so totals
+  # stay exact whatever coefficients you pick:
+  #   cumXp(l)  = round((cum-a*x + cum-b*x^2) * target-cum-xp / raw(max)), x=l-1
+  #   prize(l)  = round(prize-base * prize-growth^(l-2)), scaled so the
+  #               lifetime sum equals target-lifetime-prize exactly
+  #   levelXp(l)= round(base + linear*x + quadratic*x^2), x=l-2, scaled to
+  #               target-lifetime-level-xp exactly
+  # Defaults: cum60 = 54,442 XP, lifetime prize 119,504 Coins/skill,
+  # lifetime Level XP 11,037/skill. Prize coins scale by difficulty
+  # coins and Level XP by difficulty levelXp at grant; crate keys
+  # never scale. Cum XP targets are not scaled - XP gains are.
+  curve:
+    cum-a: 20
+    cum-b: 6.75
+    target-cum-xp: 54442
+    prize-base: 73
+    prize-growth: 1.088024
+    target-lifetime-prize: 119504
+    level-xp-base: 29
+    level-xp-linear: 2.5
+    level-xp-quadratic: 0.08
+    target-lifetime-level-xp: 11037
+
+# XP per block broken, MATERIAL:xp. Names newer than your server version
+# are skipped automatically, so one config serves both builds.
+xp:
+  # Global + per-skill XP multipliers (1.0 = normal, 0 = no XP).
+  # These stack with the Core difficulty skillXp scale, applied
+  # after them at award time.
+  multiplier:
+    global: 1.0
+    mining: 1.0
+    farming: 1.0
+    combat: 1.0
+    foraging: 1.0
+    fishing: 1.0
+    enchanting: 1.0
+    building: 1.0
+  # Per-material overrides, win over the xp.blocks lists below.
+  # Example: overrides: { mining: { STONE: 5 } }
+  overrides: {}
+  # Per-material Building XP when placing (others use building-per-block).
+  # Example: placing: { DIAMOND_BLOCK: 10 }
+  placing: {}
+  building-per-block: 1
+  fishing-per-catch: 12
+  enchanting-per-level: 4
+  combat-default: 6
+  blocks:
+    mining:
+      - "STONE:2"
+      - "COBBLESTONE:1"
+      - "COAL_ORE:6"
+      - "DEEPSLATE_COAL_ORE:6"
+      - "IRON_ORE:10"
+      - "DEEPSLATE_IRON_ORE:10"
+      - "GOLD_ORE:14"
+      - "DEEPSLATE_GOLD_ORE:14"
+      - "REDSTONE_ORE:10"
+      - "DEEPSLATE_REDSTONE_ORE:10"
+      - "LAPIS_ORE:12"
+      - "DEEPSLATE_LAPIS_ORE:12"
+      - "DIAMOND_ORE:30"
+      - "DEEPSLATE_DIAMOND_ORE:30"
+      - "EMERALD_ORE:36"
+      - "DEEPSLATE_EMERALD_ORE:36"
+      - "NETHER_QUARTZ_ORE:8"
+      - "NETHER_GOLD_ORE:8"
+      - "ANCIENT_DEBRIS:60"
+      - "OBSIDIAN:8"
+      - "COPPER_ORE:6"
+      - "DEEPSLATE_COPPER_ORE:6"
+    foraging:
+      - "OAK_LOG:3"
+      - "SPRUCE_LOG:3"
+      - "BIRCH_LOG:3"
+      - "JUNGLE_LOG:3"
+      - "ACACIA_LOG:3"
+      - "DARK_OAK_LOG:3"
+      - "MANGROVE_LOG:3"
+      - "CHERRY_LOG:3"
+      - "CRIMSON_STEM:3"
+      - "WARPED_STEM:3"
+      - "OAK_WOOD:3"
+      - "SPRUCE_WOOD:3"
+      - "BIRCH_WOOD:3"
+      - "JUNGLE_WOOD:3"
+      - "ACACIA_WOOD:3"
+      - "DARK_OAK_WOOD:3"
+      - "MANGROVE_ROOTS:2"
+      - "BAMBOO_BLOCK:2"
+    farming:
+      - "WHEAT:3"
+      - "CARROTS:3"
+      - "POTATOES:3"
+      - "BEETROOTS:3"
+      - "NETHER_WART:4"
+      - "SUGAR_CANE:2"
+      - "BAMBOO:2"
+      - "KELP_PLANT:2"
+      - "MELON:4"
+      - "PUMPKIN:4"
+      - "COCOA:4"
+      - "SWEET_BERRY_BUSH:3"
+      - "CAVE_VINES:3"
+      - "CAVE_VINES_PLANT:3"
+      - "CHORUS_PLANT:4"
+      - "CHORUS_FLOWER:4"
+      - "TORCHFLOWER:5"
+      - "PITCHER_CROP:5"
+  # Combat XP per mob type killed (ENTITY_TYPE:xp), others use combat-default.
+  mobs:
+    - "ZOMBIE:6"
+    - "SKELETON:6"
+    - "SPIDER:6"
+    - "CREEPER:8"
+    - "ENDERMAN:14"
+    - "BLAZE:14"
+    - "WITHER_SKELETON:16"
+    - "WARDEN:100"
+    - "WITHER:100"
+    - "ENDER_DRAGON:100"
+
+# Delivery quests: MATERIAL:amount:coins:levelXp[:keys], rotated
+# daily/weekly. Coins/levelXp are normal base values, difficulty-
+# scaled on collect; keys are Common Crate Keys, never scaled.
+# Shop-bought items (PDC lotus:shop_bought) never count or get taken.
+# Pricing law (docs/REWARDS.md): coins ~= 3x the delivered items'
+# sell value, so collecting always beats selling the items even
+# with Coin Boost V (+75% sell) and a +35% market stress
+# (3 > 1.75 x 1.35 = 2.3625). Hard pays +1 key, weekly +2 keys.
+quests:
+  # Reset timezone. Default UTC for public servers; set your own, e.g. Europe/London.
+  timezone: "UTC"
+  daily:
+    easy:
+      - "OAK_LOG:64:600:100"
+      - "WHEAT:64:600:100"
+      - "COBBLESTONE:128:400:100"
+      - "COAL:32:400:100"
+      - "CARROT:64:600:100"
+      - "SUGAR_CANE:64:600:100"
+      - "BONE:32:300:100"
+    medium:
+      - "IRON_INGOT:16:1100:250"
+      - "GOLD_INGOT:8:1150:250"
+      - "ENDER_PEARL:8:850:250"
+      - "BLAZE_ROD:8:1100:250"
+      - "DIAMOND:3:2550:250"
+      - "EMERALD:4:2300:250"
+      - "OBSIDIAN:16:900:250"
+    hard:
+      - "DIAMOND:8:6750:600:1"
+      - "ANCIENT_DEBRIS:2:9000:600:1"
+      - "WITHER_SKELETON_SKULL:1:3000:600:1"
+      - "SHULKER_SHELL:2:4500:600:1"
+      - "ECHO_SHARD:2:2400:600:1"
+      - "HEART_OF_THE_SEA:1:3000:600:1"
+      - "NETHERITE_SCRAP:1:4400:600:1"
+  weekly:
+    - "DIAMOND:24:20250:1500:2"
+    - "NETHERITE_INGOT:1:17000:1500:2"
+    - "EMERALD:32:18300:1500:2"
+    - "ENDER_PEARL:64:6600:1500:2"
+    - "BLAZE_ROD:32:4350:1500:2"
+    - "SHULKER_SHELL:8:18000:1500:2"
+
+jobs:
+  # Coins paid per granted skill XP while the matching job is
+  # active. No cap. Granted XP is already difficulty-scaled and
+  # the pay then scales by difficulty coins (super-easy total
+  # ~5.33x per action vs normal). GUI shows the effective rate.
+  pay-per-xp:
+    miner: 3
+    farmer: 3
+    hunter: 4
+    lumberjack: 3
+    fisher: 4
+    enchanter: 4
+  # Full job definitions: override the built-ins or add new jobs
+  # (skill: mining/farming/combat/foraging/fishing/enchanting/building).
+  # Up to 8 jobs show in /jobs. Example:
+  #definitions:
+  #  fisher:
+  #    display: "Fisher"
+  #    skill: fishing
+  #    pay-per-xp: 2
+  #    icon: FISHING_ROD
+  definitions: {}
+  # Job ids to remove from /jobs entirely.
+  disabled: []
+
+telekinesis:
+  # Worlds where Telekinesis never applies (e.g. your lobby world).
+  world-blacklist: []
+  block-drops: true
+  entity-drops: true
+
+magnet:
+  # Total skill level thresholds and matching radius in blocks.
+  # Both lists must be the same length; radii clamp to 0-32.
+  thresholds: [25, 75, 150, 300]
+  radii: [3, 5, 7, 10]
+  # How often Magnet runs, in ticks (20 = 1 second). Higher = cheaper.
+  interval-ticks: 10
+  pull-items: true
+  pull-xp-orbs: true
+  respect-owner: true
+  respect-pickup-delay: true
+  skip-spectators: true
+  # Max entities moved per player per run (0 = unlimited).
+  max-entities-per-player: 64
+  # Worlds where Magnet never applies. Empty = same as telekinesis list.
+  world-blacklist: []
+
+xpfb:
+  # Actionbar feedback flush interval in ticks.
+  interval-ticks: 20
+
+
+# Skill buffs: two per skill, scaling with skill level. Every buff
+# has its own toggle + strength. per-level/max are PERCENT unless
+# noted (saturation is points). Building fall-damage max clamps
+# to 75, the hard total fall-reduction cap. Value at a
+# level = min(max, level * per-level). Difficulty never scales
+# buffs. Creative/spectator players get no buffs. Admins toggle
+# live with /lotus skills buffs on|off|<skill> on|off (saved here).
+# Defaults at Lv60: extra drops 15%, damage +12%, crit 9% x1.5,
+# treasure 12%, catch XP +30%, XP gain +15%, lapis refund 15%,
+# fall damage -30%, block-hold speed +12%, saturation +0.6/harvest,
+# ore XP +30%, apple chance 15%. No potion buffs: perks own those.
+buffs:
+  enabled: true
+  # Building block-hold speed refresh interval (20 ticks = 1 second).
+  interval-ticks: 10
+  # Worlds where buffs never apply. Empty = same as telekinesis list.
+  world-blacklist: []
+  mining:
+    enabled: true
+    extra-drop: {enabled: true, per-level: 0.25, max: 15}
+    ore-xp: {enabled: true, per-level: 0.5, max: 30}
+  farming:
+    enabled: true
+    extra-drop: {enabled: true, per-level: 0.25, max: 15}
+    saturation: {enabled: true, per-level: 0.01, max: 0.6}
+  combat:
+    enabled: true
+    # false = damage/crit buffs only against mobs, not players.
+    apply-to-players: true
+    damage: {enabled: true, per-level: 0.2, max: 12}
+    crit: {enabled: true, per-level: 0.15, max: 9, damage-multiplier: 1.5}
+  foraging:
+    enabled: true
+    extra-drop: {enabled: true, per-level: 0.25, max: 15}
+    apple: {enabled: true, per-level: 0.25, max: 15}
+  fishing:
+    enabled: true
+    # Extra treasure roll on a catch: one item from this list.
+    treasure:
+      enabled: true
+      per-level: 0.2
+      max: 12
+      items: [NAME_TAG, SADDLE, BOW, FISHING_ROD, ENCHANTED_BOOK, NAUTILUS_SHELL, HEART_OF_THE_SEA]
+    catch-xp: {enabled: true, per-level: 0.5, max: 30}
+  enchanting:
+    enabled: true
+    xp-gain: {enabled: true, per-level: 0.25, max: 15}
+    lapis-refund: {enabled: true, per-level: 0.25, max: 15}
+  building:
+    enabled: true
+    fall-damage: {enabled: true, per-level: 0.5, max: 30}
+    # Movement speed while holding a block in the main hand.
+    block-speed: {enabled: true, per-level: 0.2, max: 12}
+
+gui:
+  titles:
+    skills: "&d&l✦ SKILLS ✦"
+    roadmap: "{color}&l✦ {skill} &7Page {page}/{pages}"
+    quests: "&6&l✦ QUESTS ✦"
+    jobs: "&a&l✦ JOBS ✦"
+  materials:
+    # Black border, uniform gray inner fill (checker),
+    # purple corners 0/8 only (45 Back, 53 Close). Roadmap
+    # claimed/next/locked/milestone are distinct items, not
+    # tinted panes. Header is the top card; Legend (49) carries
+    # total/magnet/telekinesis/how-it-works lore.
+    filler: BLACK_STAINED_GLASS_PANE
+    checker: GRAY_STAINED_GLASS_PANE
+    corner: PURPLE_STAINED_GLASS_PANE
+    # Nav materials are standard (Back 45 ARROW, Previous 47
+    # ARROW, page 49 BOOK, Next 51 SPECTRAL_ARROW, Close 53
+    # BARRIER, never an arrow); no nav/accent keys to edit.
+    header: ENCHANTED_BOOK
+    legend: BOOK
+    streak: GOLDEN_APPLE
+    reset: CLOCK
+    quest-easy: LIME_CONCRETE
+    quest-medium: YELLOW_CONCRETE
+    quest-hard: RED_CONCRETE
+    quest-ready: ORANGE_CONCRETE
+    quest-claimed: LIME_CONCRETE
+    quest-weekly: PURPLE_CONCRETE
+    roadmap-claimed: EMERALD
+    roadmap-next: GOLD_BLOCK
+    roadmap-locked: COAL
+    roadmap-milestone: NETHER_STAR
+    roadmap-milestone-claimed: EMERALD_BLOCK
+  skill-icons:
+    mining: DIAMOND_PICKAXE
+    farming: WHEAT
+    combat: DIAMOND_SWORD
+    foraging: OAK_LOG
+    fishing: FISHING_ROD
+    enchanting: ENCHANTING_TABLE
+    building: BRICKS
+  # Sound names are Bukkit Sound enums; "none" disables a sound.
+  sounds:
+    open: {sound: UI_BUTTON_CLICK, volume: 0.6, pitch: 1.2}
+    click: {sound: UI_BUTTON_CLICK, volume: 0.6, pitch: 1.2}
+    level-up: {sound: ENTITY_PLAYER_LEVELUP, volume: 0.8, pitch: 1.2}
+    quest-complete: {sound: ENTITY_PLAYER_LEVELUP, volume: 0.7, pitch: 1.4}
+    job: {sound: UI_BUTTON_CLICK, volume: 0.6, pitch: 1.0}
+
+streak:
+  # Login streak (LotusWorld /daily is a separate claim).
+  # Coins by streak day (last value repeats past the end).
+  # Normal base values, difficulty coins scale applies on grant.
+  # 7-day cycle = 5,800 base (11,600 super-easy) + 1 Crate Key;
+  # every 30th day also pays the item below. 0 disables either.
+  rewards: [200, 300, 450, 650, 900, 1300, 2000]
+  key-every-days: 7
+  item-every-days: 30
+  item: GOLDEN_APPLE
+  item-amount: 3

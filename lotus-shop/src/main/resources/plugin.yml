@@ -1,0 +1,81 @@
+name: LotusShop
+version: '${project.version}'
+main: io.github.ik4w4.lotus.shop.LotusShopPlugin
+api-version: '${lotus.api.version}'
+author: iK4w4
+description: Shop, sell box, sellall, mob money, tiered perks, backpack
+depend: [LotusCore]
+softdepend: [LotusSkills, LotusWorld, LotusEnchants, LotusChance, LotusPets, LuckPerms]
+# Primary form is /lotus <sub> via the LotusCore router (shop, sell,
+# sellall, worth, perks, backpack; admin: /lotus shop admin).
+# Crates and gambling live in LotusChance; pets in LotusPets.
+# The commands below are the short aliases (commands.short-aliases in
+# config.yml); both forms run the same executor.
+commands:
+  shop:
+    description: Open the shop (admin branch needs lotus.shop.admin)
+    usage: /lotus shop [admin <reset|reload> ...]
+  sell:
+    description: Sell box GUI, or sell the held stack
+    usage: /lotus sell [hand]
+  sellall:
+    description: Sell common loot in your inventory
+    usage: /lotus sellall
+  worth:
+    description: Show sell value of held item
+    usage: /lotus worth
+  perks:
+    description: Permanent perks shop
+    usage: /lotus perks
+  backpack:
+    description: Open your backpack
+    usage: /lotus backpack
+  lotusshop:
+    description: LotusShop admin (same as /lotus shop admin)
+    usage: /lotus shop admin <reset|reload> ...
+permissions:
+  lotus.shop.use:
+    description: Use LotusShop player commands (/lotus shop, sell, sellall, worth, perks, backpack)
+    default: true
+    children:
+      lotus.shop.shop: true
+      lotus.shop.sell: true
+      lotus.shop.sellall: true
+      lotus.shop.worth: true
+      lotus.shop.perks: true
+      lotus.shop.backpack: true
+      lotus.shop.xp: true
+  lotus.shop.shop:
+    description: Open the shop GUI (/lotus shop)
+    default: true
+  lotus.shop.sell:
+    description: Sell box and sell hand (/lotus sell)
+    default: true
+  lotus.shop.sellall:
+    description: Sell all loot (/lotus sellall)
+    default: true
+  lotus.shop.worth:
+    description: Held item sell value (/lotus worth)
+    default: true
+  lotus.shop.perks:
+    description: Perks GUI (/lotus perks)
+    default: true
+  lotus.shop.backpack:
+    description: Backpack (/lotus backpack)
+    default: true
+  lotus.shop.admin:
+    description: Administer LotusShop (/lotus shop admin reset/reload)
+    default: op
+    children:
+      lotus.shop.use: true
+      lotus.shop.admin.reset: true
+      lotus.shop.admin.reload: true
+  lotus.shop.admin.reset:
+    description: Reset perks/backpack (/lotus shop admin reset)
+    default: op
+  lotus.shop.admin.reload:
+    description: Reload LotusShop (/lotus shop admin reload)
+    default: op
+  lotus.shop.xp:
+    description: Drink held Lotus XP bottle (/lotus xp)
+    default: true

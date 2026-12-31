@@ -1,0 +1,510 @@
+# LotusCore config
+# No telemetry. No auto-download or auto-update. Ever.
+# /lotus reload applies everything live except storage.file (restart).
+# Invalid values log a WARN with the key path and fall back to a safe
+# default; the plugin never crashes on a bad config.
+# Colours: '&' codes and &#RRGGBB hex both work everywhere.
+
+# Config schema version, migrated automatically on startup.
+# Do not edit by hand.
+config-version: 1
+
+storage:
+  # SQLite database file inside plugins/LotusCore/ (plain file name only).
+  # Uses the SQLite driver Paper already ships; nothing is downloaded.
+  file: lotus.db
+
+features:
+  # Turn whole commands off. /lotus help, eco and reload always stay.
+  menu: true
+  balance: true
+  pay: true
+  level: true
+
+permissions:
+  # Permission nodes checked by Core commands. Rename to fit your setup;
+  # plugin.yml declares the defaults: lotus.player/lotus.use true for
+  # everyone, lotus.admin and the .others nodes op only. lotus.admin is
+  # the parent of every suite admin node, lotus.player of every player
+  # node. Full tree: docs/PERMISSIONS.md in the Lotus repo.
+  admin: lotus.admin
+  balance-others: lotus.balance.others
+  level-others: lotus.level.others
+  use: lotus.use
+  # One-time LuckPerms preset groups (default/member/admin/owner),
+  # created on first enable when LuckPerms is installed. Existing
+  # groups are never overwritten. A marker file
+  # (.lp-presets-done in this folder) stops it running again; delete
+  # the marker and restart to re-run. Without LuckPerms nothing is
+  # created and the plugin.yml defaults above apply.
+  auto-setup: true
+  # Opt-in ONLY: when true, a newly created LuckPerms owner group
+  # gets the '*' wildcard (every permission from every plugin).
+  # Default false: owner gets lotus.admin + lotus.rank.owner and
+  # inherits admin/member/default, nothing else. Groups that
+  # already exist are never overwritten, so this only matters
+  # before the preset first runs; change an existing owner group
+  # in LuckPerms directly (/lp group owner permission set * true).
+  owner-wildcard: false
+
+profile:
+  # Server profile picked with /lotus preset or the /lotus setup
+  # wizard: casual, skyblock, hardcore, minimal or custom.
+  # Applying a profile writes its difficulty + features.* toggles
+  # into every installed module's config.yml; hand-tuning a toggle
+  # with /lotus features marks the profile custom. Editing this
+  # label alone changes nothing else.
+  current: custom
+
+setup:
+  # First-install setup wizard (/lotus setup, admin). completed is
+  # set true when a profile is applied; until then admins are
+  # prompted on join (prompt-admins). Set prompt-admins: false to
+  # silence the prompt without picking a profile.
+  completed: false
+  prompt-admins: true
+
+commands:
+  # Short top-level aliases (/menu /balance /pay /level). The primary
+  # form is always /lotus <sub>. Set false to force /lotus <sub> only;
+  # the alias commands then answer with a hint. Applies on reload.
+  short-aliases: true
+
+integrations:
+  # Only used when the matching plugin is installed.
+  # PlaceholderAPI: %lotus_coins% %lotus_coins_formatted% %lotus_level%
+  #                 %lotus_level_xp% %lotus_level_xp_formatted%
+  #                 %lotus_discount% (raw forms parse as numbers,
+  #                 _formatted forms are comma-grouped for display)
+  placeholderapi: true
+  # Vault: in economy.provider lotus mode, LotusCore registers as
+  # the Economy provider (Normal priority) for other plugins.
+  # Ignored in vault-external mode, where Lotus uses the external
+  # provider instead and must not shadow it.
+  vault: true
+
+economy:
+  # Who holds the balances:
+  #   lotus          (default) LotusCore Coins in its SQLite database.
+  #                  With Vault installed, other plugins can use
+  #                  these balances through Vault (integrations.vault).
+  #   vault-external Another plugin's Vault economy (EssentialsX,
+  #                  CMI, ...) holds the balances. Every Lotus
+  #                  balance, /pay, shop buy/sell, quest, prize,
+  #                  crate, gamble, claim, perk, pet and enchant
+  #                  payment uses that economy. Requires Vault plus
+  #                  an economy plugin; if either is missing, a
+  #                  WARN is logged and Lotus balances are used
+  #                  until one appears (rechecked after startup
+  #                  and on /lotus reload).
+  # Lotus moves whole coins only: an external balance of 100.9
+  # shows as 100 and the 0.9 is left untouched (admin eco set sets
+  # the exact target). starting-balance does not apply in
+  # vault-external mode (the other plugin owns new accounts);
+  # max-balance still caps Lotus adds. Switching provider never
+  # migrates balances - each side keeps its own numbers. Applies
+  # live on /lotus reload.
+  provider: lotus
+  # Display name of the currency.
+  currency-name: Coins
+  # Singular form for Vault. Empty = same as currency-name.
+  currency-name-singular: ""
+  # Coins a brand-new player starts with (lotus provider only).
+  starting-balance: 1000
+  # Hard balance cap: 100T Coins. Adds (prizes, gamble, sell,
+  # admin give) clamp to the cap instead of overflowing; admin
+  # set clamps too, with a warning. A balance already over the
+  # cap is never wiped by an add - it just cannot grow until it
+  # drops below the cap. Sidebar purse reads compact ("100T");
+  # /lotus balance shows the exact grouped number.
+  # 0 = no cap (long overflow is still blocked).
+  max-balance: 100000000000000
+  pay:
+    # Percent of each /pay burned as tax (0-90). Receiver gets the rest.
+    tax-percent: 0.0
+    # Smallest /pay amount allowed.
+    min-amount: 1
+    # Largest /pay amount allowed. 0 = unlimited.
+    max-amount: 0
+    # Seconds between /pay uses per player. 0 = no cooldown.
+    # Admins (permissions.admin) bypass the cooldown.
+    cooldown-seconds: 0
+
+level:
+  # Level cap.
+  max-level: 120
+  # XP needed to reach level L (from L-1):
+  #   round(base + linear*(L-2) + quad*(L-2)^2)
+  # Defaults: level 2 needs 40 XP, level 60 needs 5,121, level 120 needs
+  # 18,873. Cumulative XP to level 120 = 796,729.
+  xp:
+    base: 40.0
+    linear: 18.0
+    quad: 1.2
+  # Prize coins granted on reaching level L (NORMAL-preset base,
+  # scaled per level by difficulty coins at grant: super-easy x2):
+  #   round(base + linear*(L-2) + quad*(L-2)^2 + cubic*(L-2)^3)
+  #   + milestone-bonus[L] when L is a milestone level.
+  # Defaults: level 2 pays 100, level 10 pays 292+1,000, level 60
+  # pays 7,261, level 120 pays 40,439+120,000 (all normal base).
+  # Lifetime prize levels 2..120 = 1,642,293 Coins normal,
+  # 3,284,586 on super-easy (exact sums, base also logged at
+  # startup/reload). Milestones already claimed before this table
+  # existed never pay retroactively. Delete a milestone-bonus line
+  # to drop that bonus; an empty table {} removes all bonuses.
+  prize:
+    enabled: true
+    base: 100.0
+    linear: 15.0
+    quad: 1.0
+    cubic: 0.015
+    milestone-bonus: {10: 1000, 25: 5000, 50: 15000, 75: 30000, 100: 60000, 120: 120000}
+  # Shop discount percent = min(cap, level * per-level);
+  # level 1 is 0%. Defaults reach the 15% cap at level 100.
+  discount:
+    enabled: true
+    per-level: 0.15
+    cap: 15.0
+  # Level that permanently unlocks Telekinesis (behaviour in LotusSkills).
+  telekinesis-unlock-level: 6
+  # Width of the progress bar in /level (max 22, lore width).
+  progress-bar-width: 20
+  # Plain ASCII chars (box glyphs render as tofu on some clients).
+  progress-bar-filled: "|"
+  progress-bar-empty: "-"
+
+difficulty:
+  # One preset scales rewards and costs in every Lotus module:
+  #   preset      skill-xp  level-xp  coins  shop-price  claim-cost
+  #   super-easy    2.6667       2.0    2.0       0.75        0.5
+  #   easy             1.5      1.25    1.5        0.9       0.75
+  #   normal           1.0       1.0    1.0         1.0         1.0
+  #   hard             0.6      0.75   0.75       1.25        1.5
+  # skill-xp multiplies skill XP gains (super-easy: a 3 XP log pays
+  # round(3 * 2.6667) = 8 XP), level-xp multiplies Level XP gains,
+  # coins multiplies coin rewards, shop-price multiplies coin costs
+  # (shop/perks/backpack/enchant coins/XP bottles/pets/kits),
+  # claim-cost multiplies claim costs. Scaled amounts are rounded and
+  # a positive amount never scales below 1.
+  # Change live with /lotus difficulty <preset> (admin) or edit here
+  # and /lotus reload. An unknown preset logs a WARN and uses
+  # normal. Every multiplier is clamped to 0.1-10 (WARN on clamp).
+  preset: normal
+  # Optional: override single multipliers of one preset. Only the
+  # selected preset's overrides are read; the rest of its row keeps
+  # the table values above. Uncomment and edit, for example:
+  #presets:
+  #  super-easy:
+  #    skill-xp: 2.6667
+  #    level-xp: 2.0
+  #    coins: 2.0
+  #    shop-price: 1.0
+  #    claim-cost: 1.0
+  # Used only when preset is "custom".
+  custom:
+    skill-xp: 1.0
+    level-xp: 1.0
+    coins: 1.0
+    shop-price: 1.0
+    claim-cost: 1.0
+
+celebration:
+  # Level-up celebration. One aggregated celebration per XP grant:
+  # a multi-level jump shows the highest level and total prize once.
+  enabled: true
+  # Chat broadcast to everyone: "✦ {player} reached Lotus Level {level}".
+  broadcast: true
+  # Bigger banner (messages levelup-milestone) when a milestone level
+  # below is crossed. Replaces the normal broadcast for that grant.
+  milestone-broadcast: true
+  milestones: [10, 25, 50, 75, 100, 120]
+  # Title/subtitle and actionbar prize for the player.
+  title: true
+  actionbar: true
+  # Sound for the player ("none" = silent). Volume/pitch: sounds.*.
+  sound: ENTITY_PLAYER_LEVELUP
+  # Particle burst around the player. Names accept old and new
+  # spellings (TOTEM / TOTEM_OF_UNDYING). "none" = off.
+  particles: true
+  particle: TOTEM
+  particle-count: 40
+
+gui:
+  # /lotus menu hub: always 6 rows / 54 slots. Profile header
+  # slot 4, 19 module cards (Level centrepiece slot 13),
+  # Purse/Commands/Difficulty 38/40/42,
+  # no Back (root: purple corner 45), Close BARRIER 53. Frame:
+  # black border, uniform gray inner fill (checker-material),
+  # purple corners 0/8/45. A card whose module
+  # plugin is absent renders as a locked teaser card
+  # (missing-material, MenuLayout locked standard) with an
+  # install hint; a present card runs /lotus <command>.
+  # Old gui.menu.rows / gui.menu.buttons.* keys are ignored.
+  menu:
+    title: "&d&l✦ Lotus Menu ✦"
+    filler-material: BLACK_STAINED_GLASS_PANE
+    checker-material: GRAY_STAINED_GLASS_PANE
+    corner-material: PURPLE_STAINED_GLASS_PANE
+    missing-material: GRAY_DYE
+    # Worlds where /menu is blocked (exact world names, case-insensitive).
+    world-blacklist: []
+    # Name/lore placeholders: {player} {balance} {currency}
+    # {level} {max_level} {level_xp} {xp_into} {xp_needed} {bar}
+    # {next_level} {next_prize} {discount} {difficulty}
+    # {skill_xp_mult} {level_xp_mult} {coins_mult} {shop_price_mult}
+    # {claim_cost_mult}
+    profile:
+      # Slot fixed at 4 (header); no slot key.
+      material: PLAYER_HEAD
+      name: "&f&l{player}"
+      lore:
+        - "&7Level: &b{level} &7/ {max_level}"
+        - "&7Progress: &b{bar}"
+        - "&7XP: &b{xp_into} &7/ {xp_needed}"
+    cards:
+      # LotusSkills -> /lotus skills
+      skills:
+        slot: 10
+        material: DIAMOND_PICKAXE
+        name: "&a&lSkills"
+        lore:
+          - "&77 skills, prizes at each level."
+          - ""
+          - "&e▶ Click to open Skills"
+      # LotusSkills -> /lotus quests
+      quests:
+        slot: 11
+        material: WRITABLE_BOOK
+        name: "&a&lQuests"
+        lore:
+          - "&7Daily and weekly quests."
+          - ""
+          - "&e▶ Click to open Quests"
+      # LotusSkills -> /lotus jobs
+      jobs:
+        slot: 12
+        material: ANVIL
+        name: "&a&lJobs"
+        lore:
+          - "&7Earn &6Coins &7training a skill."
+          - ""
+          - "&e▶ Click to pick a Job"
+      # LotusCore -> /lotus level
+      level:
+        # Slot fixed at 13 (centrepiece); no slot key.
+        material: NETHER_STAR
+        name: "&d&l✦ Level &b{level}"
+        lore:
+          - "&7Your Level and prize roadmap."
+          - "&7Next Level: &b{next_level}"
+          - "&7Next prize: &6+{next_prize} {currency}"
+          - "&7Shop discount: &a{discount}%"
+          - ""
+          - "&e▶ Click: Level roadmap"
+        lore-max:
+          - "&7Your Level and prize roadmap."
+          - "&7All prizes claimed."
+          - "&7Shop discount: &a{discount}%"
+          - ""
+          - "&e▶ Click: Level roadmap"
+      # LotusWorld -> /lotus daily
+      daily:
+        slot: 14
+        material: CLOCK
+        name: "&b&lDaily"
+        lore:
+          - "&7Claim Coins once every day."
+          - ""
+          - "&e▶ Click to claim Daily"
+      # LotusShop -> /lotus perks
+      perks:
+        slot: 15
+        material: BEACON
+        name: "&e&lPerks"
+        lore:
+          - "&7Pay &6Coins &7once. Keep it forever."
+          - ""
+          - "&e▶ Click to open Perks"
+      # LotusEnchants -> /lotus enchants
+      enchants:
+        slot: 16
+        material: ENCHANTING_TABLE
+        name: "&c&lEnchants"
+        lore:
+          - "&7Enchant the item in your hand."
+          - ""
+          - "&e▶ Click to open Enchants"
+      # LotusShop -> /lotus shop
+      shop:
+        slot: 19
+        material: EMERALD
+        name: "&e&lShop"
+        lore:
+          - "&7Gear and essentials for &6Coins&7."
+          - ""
+          - "&e▶ Click to open the Shop"
+      # LotusShop -> /lotus sell
+      sell:
+        slot: 20
+        material: HOPPER
+        name: "&e&lSell"
+        lore:
+          - "&7Sell items from your inventory."
+          - ""
+          - "&e▶ Click to open the Sell box"
+      # LotusChance -> /lotus crate
+      crate:
+        slot: 21
+        material: ENDER_CHEST
+        name: "&6&lCrate"
+        lore:
+          - "&7Use earned keys to open crates."
+          - ""
+          - "&e▶ Click to open Crates"
+      # LotusChance -> /lotus gamble
+      gamble:
+        slot: 22
+        material: FIREWORK_ROCKET
+        name: "&6&lGamble"
+        lore:
+          - "&7Coin flip, dice, slots, jackpot."
+          - "&7In-game &6Coins &7only."
+          - ""
+          - "&e▶ Click to open Gamble"
+      # LotusShop -> /lotus backpack
+      backpack:
+        slot: 23
+        material: CHEST
+        name: "&e&lBackpack"
+        lore:
+          - "&7Carry extra storage with you."
+          - ""
+          - "&e▶ Click to open your Backpack"
+      # LotusPets -> /lotus pets
+      pets:
+        slot: 24
+        material: BONE
+        name: "&d&lPets"
+        lore:
+          - "&7Buy, call and send away pets."
+          - ""
+          - "&e▶ Click to open Pets"
+      # LotusWorld -> /lotus boss
+      boss:
+        slot: 25
+        material: WITHER_SKELETON_SKULL
+        name: "&b&lBoss"
+        lore:
+          - "&7Share Boss &6Coins &7by damage."
+          - ""
+          - "&e▶ Click to open the Boss"
+      # LotusWorld -> /lotus claim
+      claim:
+        slot: 29
+        material: GRASS_BLOCK
+        name: "&b&lClaim"
+        lore:
+          - "&7Land claims protect your builds."
+          - ""
+          - "&e▶ Click for Claim commands"
+      # LotusWorld -> /lotus home
+      home:
+        slot: 30
+        material: RED_BED
+        name: "&b&lHome"
+        lore:
+          - "&7Teleport to your home."
+          - ""
+          - "&e▶ Click to go Home"
+      # LotusWorld -> /lotus rtp
+      rtp:
+        slot: 31
+        material: COMPASS
+        name: "&b&lRTP"
+        lore:
+          - "&7Random teleport into the wild."
+          - ""
+          - "&e▶ Click to teleport randomly"
+      # LotusWorld -> /lotus lobby
+      lobby:
+        slot: 32
+        material: OAK_DOOR
+        name: "&b&lLobby"
+        lore:
+          - "&7Return to the server lobby."
+          - ""
+          - "&e▶ Click to go to the Lobby"
+      # LotusWorld -> /lotus rules
+      rules:
+        slot: 33
+        material: BOOK
+        name: "&b&lRules"
+        lore:
+          - "&7The server rules."
+          - ""
+          - "&e▶ Click to read the Rules"
+    info:
+      purse:
+        slot: 38
+        material: GOLD_BLOCK
+        name: "&6&lPurse"
+        lore:
+          - "&6{balance} {currency}"
+          - ""
+          - "&e▶ Click to check your balance"
+      # Level is card 13 only; no second Level card here.
+      commands:
+        slot: 40
+        material: COMMAND_BLOCK
+        name: "&d&lCommands"
+        lore:
+          - "&7Every Lotus command, grouped."
+          - ""
+          - "&e▶ Click to list commands"
+      # Clicking shows the difficulty details in chat.
+      difficulty:
+        slot: 42
+        material: IRON_SWORD
+        name: "&c&lDifficulty: &f{difficulty}"
+        lore:
+          - "&7Skill XP: &bx{skill_xp_mult}"
+          - "&7Level XP: &bx{level_xp_mult}"
+          - "&7Coins: &6x{coins_mult}"
+          - "&7Shop prices: &bx{shop_price_mult}"
+          - "&7Claim costs: &bx{claim_cost_mult}"
+          - ""
+          - "&e▶ Click for details"
+    # Close is fixed by the GUI standard (slot 53, BARRIER,
+    # "&c✖ Close"); there is no close.* key to edit. An arrow is
+    # Back/Previous only, never Close.
+
+  # /level roadmap GUI (21 levels per page).
+  level:
+    title: "&d&l✦ Level Roadmap &7(Page {page}/{pages})"
+    # Black border, uniform gray inner fill (checker-material),
+    # purple corners 0/8 only (45 Back, 53 Close).
+    # Claimed/next/locked are distinct items, not tinted panes.
+    filler-material: BLACK_STAINED_GLASS_PANE
+    checker-material: GRAY_STAINED_GLASS_PANE
+    corner-material: PURPLE_STAINED_GLASS_PANE
+    header-material: ENCHANTED_BOOK
+    claimed-material: EMERALD
+    next-material: GOLD_BLOCK
+    locked-material: COAL
+    milestone-material: NETHER_STAR
+    milestone-claimed-material: EMERALD_BLOCK
+    # Nav materials are standard (Back 45 ARROW, Previous 47
+    # ARROW, page 49 BOOK, Next 51 SPECTRAL_ARROW, Close 53
+    # BARRIER); there are no nav material keys to edit.
+
+sounds:
+  # Bukkit sound names (UI_BUTTON_CLICK) or dotted keys (ui.button.click).
+  # "none" or empty = silent.
+  menu-open: UI_BUTTON_CLICK
+  menu-click: UI_BUTTON_CLICK
+  # Menu card whose module plugin is absent.
+  menu-denied: ENTITY_VILLAGER_NO
+  pay-sent: ENTITY_EXPERIENCE_ORB_PICKUP
+  pay-received: ENTITY_EXPERIENCE_ORB_PICKUP
+  volume: 0.7
+  pitch: 1.2

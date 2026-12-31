@@ -1,0 +1,64 @@
+name: LotusPets
+version: '${project.version}'
+main: io.github.ik4w4.lotus.pets.LotusPetsPlugin
+api-version: '${lotus.api.version}'
+author: iK4w4
+description: Buy, call and dismiss pets with Coins
+depend: [LotusCore]
+softdepend: [LuckPerms]
+# Primary form is /lotus pets via the LotusCore router (GUI, call,
+# dismiss; admin: /lotus pets admin). Short alias /pets runs the
+# same executor (commands.short-aliases in config.yml).
+commands:
+  pets:
+    description: Pets menu (admin branch needs lotus.pets.admin)
+    usage: /lotus pets [call <pet>|buy <pet>|recall|dismiss|noise|particles|admin <reset|reload> ...]
+  lotuspets:
+    description: LotusPets admin (same as /lotus pets admin)
+    usage: /lotus pets admin <reset|reload> ...
+permissions:
+  lotus.pets.use:
+    description: Use LotusPets player commands (/lotus pets, call, dismiss)
+    default: true
+    children:
+      lotus.pets.pets: true
+      lotus.pets.call: true
+      lotus.pets.buy: true
+      lotus.pets.dismiss: true
+      lotus.pets.recall: true
+      lotus.pets.noise: true
+      lotus.pets.particles: true
+  lotus.pets.admin:
+    description: Administer LotusPets (/lotus pets admin reset/reload)
+    default: op
+    children:
+      lotus.pets.use: true
+      lotus.pets.admin.reset: true
+      lotus.pets.admin.reload: true
+  lotus.pets.pets:
+    description: LotusPets player command (pets)
+    default: true
+  lotus.pets.call:
+    description: LotusPets player command (call)
+    default: true
+  lotus.pets.buy:
+    description: LotusPets player command (buy)
+    default: true
+  lotus.pets.dismiss:
+    description: LotusPets player command (dismiss)
+    default: true
+  lotus.pets.recall:
+    description: LotusPets player command (recall)
+    default: true
+  lotus.pets.noise:
+    description: LotusPets player command (noise)
+    default: true
+  lotus.pets.particles:
+    description: LotusPets player command (particles)
+    default: true
+  lotus.pets.admin.reset:
+    description: LotusPets admin (reset)
+    default: op
+  lotus.pets.admin.reload:
+    description: LotusPets admin (reload)
+    default: op

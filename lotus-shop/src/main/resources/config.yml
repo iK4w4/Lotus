@@ -1,0 +1,413 @@
+# LotusShop config. All prices/rewards here, nothing hardcoded.
+# DIFFICULTY: every price/reward below is the NORMAL-preset base value.
+# The LotusCore difficulty preset scales them at use time: shop item
+# prices x shopPrice (then level discount), mob money + cap and sell
+# payouts x coins. Crates/gambling: LotusChance.
+# Pets: LotusPets. Sell payout for an item
+# the shop also sells is capped at the safe unit price
+# floor(effectiveBuy x 0.80 / 1.35) so difficulty + Coin Boost can
+# never create a buy/sell loop (shop-bought stacks never sell at all).
+# Perk/backpack prices scale by shopPrice too. No Core = x1.0.
+# No telemetry, no auto-download, no auto-update.
+# Text supports & colour codes and &#RRGGBB hex everywhere.
+# Bad values never crash load/reload: a WARN names the key + fallback used.
+# Live reload: /lotus shop admin reload (lotus.shop.admin).
+
+# Config schema version, migrated automatically by LotusCore.
+# Do not edit by hand. (perks.config-version below is separate.)
+config-version: 1
+
+# Feature toggles. false = command/GUI/effect fully off.
+# Primary form is /lotus <sub> (LotusCore router): /lotus shop,
+# /lotus sell (sell box GUI; /lotus sell hand sells the held stack),
+# /lotus sellall, /lotus worth, /lotus perks, /lotus backpack;
+# admin is /lotus shop admin ...
+# Short aliases (/shop, /lotusshop, ...) run the same code. false =
+# short forms reply with the /lotus form; /lotus forms keep working.
+# With an older LotusCore (no router) short forms stay on regardless.
+commands:
+  short-aliases: true
+
+features:
+  shop: true
+  sellall: true
+  mobmoney: true
+  perks: true
+  backpack: true
+
+# Worlds where a feature is blocked (case-insensitive, [] = nowhere).
+world-blacklists:
+  shop: []
+  sellall: []
+  mobmoney: []
+  perks: []
+  backpack: []
+
+gui:
+  titles:
+    shop: "&d&l✦ LOTUS SHOP ✦"
+    category: "{category}"
+    quantity: "&5&lBuy {item}"
+    perks: "&d&l✦ PERKS ✦"
+    perks-category: "&d&l✦ PERKS ✦ &7{category}"
+    sell: "&d&l✦ SELL ✦"
+    backpack: "&d&l✦ BACKPACK ✦ &7{slots} slots"
+  filler:
+    # Global frame: black border, uniform dark-gray inner fill
+    # (checker), purple corners 0/8 only (45 = Back arrow,
+    # 53 = Close barrier); every GUI slot filled.
+    # Locked = backpack locked row.
+    border: BLACK_STAINED_GLASS_PANE
+    checker: GRAY_STAINED_GLASS_PANE
+    corner: PURPLE_STAINED_GLASS_PANE
+    locked: GRAY_STAINED_GLASS_PANE
+    name: " "
+  # Sound names are Bukkit Sound enum names; bad names fall back + WARN.
+  sounds:
+    click: {sound: UI_BUTTON_CLICK, volume: 0.6, pitch: 1.2}
+    buy: {sound: ENTITY_EXPERIENCE_ORB_PICKUP, volume: 0.7, pitch: 1.4}
+    sell: {sound: ENTITY_EXPERIENCE_ORB_PICKUP, volume: 0.7, pitch: 1.2}
+    perk: {sound: ENTITY_PLAYER_LEVELUP, volume: 0.7, pitch: 1.4}
+    error: {sound: ENTITY_VILLAGER_NO, volume: 0.7, pitch: 1.0}
+  # Double-click / macro guard on money actions (ms, 0 = off).
+  click-cooldown-ms: 300
+  # {count} {category} {player}; a category lore: list overrides this.
+  category-lore:
+    - "&7{count} items"
+    - "&e▶ Click to browse"
+  # {price} {amount} {item} {player}
+  quantity-lore:
+    - "&7Total: &6{price} Coins"
+    - "&e▶ Click to buy"
+  back:
+    name: "&e← Back to {destination}"
+    lore: ["&e▶ Click to go back"]
+  purse:
+    name: "&6&lPurse"
+    lore:
+      - "&7Balance: &6{coins} Coins"
+      - "&7Discount: &a{discount}% &7off prices"
+  sell:
+    confirm-name: "&a&lConfirm Sell"
+    info-name: "&6&lSell Box"
+  locked:
+    name: "&c✖ Locked"
+    lore: ["&7Unlock &f{slots} slots &7below"]
+  unlock:
+    name: "&a&lUnlock {slots} slots"
+    lore:
+      - "&7Price: &6{price} Coins"
+      - "&e▶ Click to unlock"
+
+shop:
+  # Right-click quantity options (1..64 max, one stack, sorted).
+  quantities: [1, 8, 16, 32, 64]
+  # Category keys: name/icon/lore shown in GUI; items support optional
+  # name: and lore: overrides (item lore shows first 3 lines).
+  # Max 7 categories, 28 items per category.
+  # Level discount comes from LotusCore (15% cap default), applied AFTER
+  # the difficulty shopPrice multiplier: effective = scale(price,
+  # shopPrice), total = effective x amount x (1 - discount).
+  # Bought stacks are tagged lotus:shop_bought=1: quests ignore them
+  # (LotusSkills) and /sellall skips them.
+  # Arbitrage audit worst case: market boost + max discount, checked on
+  # EFFECTIVE buy prices (sell*1.35 < effectiveBuy*0.80). Loop payouts
+  # are capped at the safe unit price (never blocked outright).
+  # Re-audited on reload and
+  # whenever the difficulty preset changes.
+  audit:
+    market-boost-percent: 35
+    max-discount-percent: 20
+  categories:
+    food:
+      name: "&6&lFood"
+      icon: COOKED_BEEF
+      items:
+        - {material: COOKED_BEEF, price: 19, multi: true, rarity: COMMON, desc: "A filling meal."}
+        - {material: BREAD, price: 7, multi: true, rarity: COMMON, desc: "Simple, filling food."}
+        - {material: GOLDEN_CARROT, price: 47, multi: true, rarity: RARE, desc: "Fills hunger the longest."}
+        - {material: GOLDEN_APPLE, price: 680, multi: true, rarity: EPIC, desc: "Heals and adds bonus hearts."}
+    blocks:
+      name: "&a&lBlocks"
+      icon: OAK_LOG
+      items:
+        - {material: OAK_LOG, price: 7, multi: true, rarity: COMMON, desc: "Wood for building."}
+        - {material: COBBLESTONE, price: 2, multi: true, rarity: COMMON, desc: "Cheap building stone."}
+        - {material: GLASS, price: 5, multi: true, rarity: COMMON, desc: "Clear building block."}
+        - {material: OBSIDIAN, price: 36, multi: true, rarity: RARE, desc: "Resists explosions."}
+        - {material: TORCH, price: 3, multi: true, rarity: COMMON, desc: "Lights up dark areas."}
+        - {material: PURPLE_BED, price: 300, multi: false, rarity: RARE, desc: "Sleep and set your spawn."}
+    materials:
+      name: "&b&lMaterials"
+      icon: DIAMOND
+      items:
+        - {material: COAL, price: 8, multi: true, rarity: COMMON, desc: "Fuel for furnaces and torches."}
+        - {material: IRON_INGOT, price: 40, multi: true, rarity: COMMON, desc: "For tools, armor and more."}
+        - {material: GOLD_INGOT, price: 94, multi: true, rarity: RARE, desc: "Shiny metal for golden gear."}
+        - {material: DIAMOND, price: 560, multi: true, rarity: EPIC, desc: "For the strongest gear."}
+        - {material: EMERALD, price: 380, multi: true, rarity: EPIC, desc: "Trade with villagers."}
+        - {material: REDSTONE, price: 13, multi: true, rarity: COMMON, desc: "Powers redstone machines."}
+        - {material: ENDER_PEARL, price: 68, multi: true, rarity: RARE, desc: "Throw to teleport."}
+        - {material: BLAZE_ROD, price: 90, multi: true, rarity: RARE, desc: "For brewing and End eyes."}
+        - {material: EXPERIENCE_BOTTLE, price: 56, multi: true, rarity: RARE, desc: "Throws for a little experience."}
+        # Custom XP bottles (SkyBlock tiers): right-click or /lotus xp,
+        # exact XP points, never sellable, XP Boost never inflates.
+        # Base prices 1.5/1.2/1 Coins per XP (vanilla bottle ~8),
+        # scaled by difficulty shop-price like every coin cost:
+        # super-easy 563/2,250/4,500, normal 750/3,000/6,000,
+        # hard 938/3,750/7,500. Colossal covers Ultimate I-III XP
+        # total (5,730 points at default enchant XP costs).
+        - {material: EXPERIENCE_BOTTLE, price: 750, multi: true, rarity: EPIC, xp: 500, name: "&5&lGrand XP Bottle", desc: "Right-click to gain experience."}
+        - {material: EXPERIENCE_BOTTLE, price: 3000, multi: true, rarity: LEGENDARY, xp: 2500, name: "&6&lTitanic XP Bottle", desc: "Right-click to gain experience."}
+        - {material: EXPERIENCE_BOTTLE, price: 6000, multi: true, rarity: MYTHIC, xp: 6000, name: "&d&lColossal XP Bottle", desc: "Right-click to gain experience."}
+    tools:
+      name: "&e&lTools"
+      icon: IRON_PICKAXE
+      items:
+        - {material: ARROW, price: 4, multi: true, rarity: COMMON, desc: "Ammunition for bows."}
+        - {material: BOW, price: 900, multi: false, rarity: RARE, desc: "Shoot arrows from far away."}
+        - {material: SHIELD, price: 680, multi: false, rarity: RARE, desc: "Block attacks while held."}
+        - {material: FISHING_ROD, price: 500, multi: false, rarity: RARE, desc: "Catch fish and treasure."}
+        - {material: WATER_BUCKET, price: 450, multi: false, rarity: RARE, desc: "Carry and place water."}
+        - {material: LAVA_BUCKET, price: 450, multi: false, rarity: RARE, desc: "Carry lava. Also furnace fuel."}
+        - {material: NAME_TAG, price: 1100, multi: false, rarity: EPIC, desc: "Give any mob a name."}
+        - {material: SADDLE, price: 1500, multi: false, rarity: EPIC, desc: "Ride horses and pigs."}
+        - {material: ANVIL, price: 1200, multi: false, rarity: EPIC, desc: "Repair and rename gear."}
+        - {material: ENCHANTING_TABLE, price: 3800, multi: false, rarity: EPIC, desc: "Enchant your gear."}
+        - {material: ENDER_CHEST, price: 2200, multi: false, rarity: EPIC, desc: "Your items, anywhere."}
+    rare:
+      name: "&d&lRare"
+      icon: NETHERITE_INGOT
+      items:
+        - {material: SHULKER_SHELL, price: 1500, multi: true, rarity: EPIC, desc: "Half of a shulker box."}
+        - {material: BEACON, price: 6000, multi: false, rarity: LEGENDARY, desc: "Gives effects to nearby players."}
+        - {material: NETHERITE_INGOT, price: 11250, multi: true, rarity: LEGENDARY, desc: "Upgrades diamond gear."}
+        - {material: TOTEM_OF_UNDYING, price: 11250, multi: false, rarity: LEGENDARY, desc: "Saves you from death once."}
+        - {material: ENCHANTED_GOLDEN_APPLE, price: 28120, multi: false, rarity: MYTHIC, desc: "The strongest healing apple."}
+        - {material: ELYTRA, price: 56250, multi: false, rarity: MYTHIC, desc: "Glide through the sky."}
+
+# Sell allowlist = these keys only (/lotus sell GUI, /lotus sell hand,
+# /lotus sellall). Tools/armor/rare items sell only when priced here.
+# Payout = base x difficulty coins multiplier, + Coin Boost perk,
+# capped per unit at floor(effectiveBuy x 0.80 / 1.35) for items the
+# shop also sells (iron stays 23 even on super-easy coins x2; uncapped
+# worst ratio there is 1.940625, capped ratio 0.9703125). Items with
+# no shop buy price are uncapped. Shop-bought (tagged) stacks and
+# crate keys never sell, even for items listed here.
+sell:
+  # EVERY obtainable item sells (sell box, /lotus sell hand,
+  # /lotus sellall, /lotus worth). Value order: prices: override
+  # below (whole Coins, exact) > fallback.values.<category> >
+  # built-in table (dirt 1, log 3, plank 0.6, wool 3, feather 2,
+  # golden apple 340, diamond 280, netherite ingot 5625, elytra
+  # 28125...) > category fallback, all fallback x multiplier.
+  # Fractional values keep craft loops closed (crafted sell <=
+  # ingredients sell x 0.95); payout floors, no 1-coin minimum.
+  # Shop-stocked items cap at floor(buy x 0.80 / 1.35) per unit.
+  # Never sell: crate keys, shop-bought tagged stacks, any
+  # PDC-tagged special (backpack etc.), filled shulker/bundle
+  # (empty it first), unobtainable materials.
+  skip-named-items: true
+  # Enchanted gear sells with the bonus below; true = old block.
+  skip-enchanted-items: false
+  # /lotus sellall skips tools/armor/weapons unless true
+  # (sell box and sell hand always sell gear).
+  sellall-include-gear: false
+  fallback:
+    enabled: true
+    multiplier: 1.0
+    # Category values in Coins (fractions allowed). Uncomment/
+    # edit to retune a whole category; prices: still wins.
+    values: {}
+    # values: {dirt: 1, wood-log: 3, planks: 0.6, wool: 3, flower: 2}
+  durability:
+    # Damageable gear: full = base, broken = base x min-fraction.
+    enabled: true
+    min-fraction: 0.10
+  enchant-bonus:
+    percent-per-level: 5.0
+    max-percent: 100.0
+  prices:
+    ROTTEN_FLESH: 2
+    BONE: 3
+    STRING: 3
+    GUNPOWDER: 8
+    SPIDER_EYE: 6
+    SLIME_BALL: 12
+    MAGMA_CREAM: 15
+    GHAST_TEAR: 40
+    PRISMARINE_SHARD: 10
+    PRISMARINE_CRYSTALS: 12
+    BLAZE_POWDER: 20
+    NETHER_WART: 4
+    WHEAT: 3
+    CARROT: 3
+    POTATO: 3
+    SUGAR_CANE: 3
+    OAK_LOG: 3
+    COBBLESTONE: 1
+    GLASS: 2
+    TORCH: 1
+    BREAD: 3
+    COOKED_BEEF: 9
+    GOLDEN_CARROT: 23
+    GOLDEN_APPLE: 340
+    # ARROW sells at the 0.9 fallback (craft-loop safe)
+    COAL: 4
+    IRON_INGOT: 23
+    GOLD_INGOT: 47
+    DIAMOND: 280
+    EMERALD: 190
+    REDSTONE: 6
+    OBSIDIAN: 18
+    ENDER_PEARL: 34
+    BLAZE_ROD: 45
+    SHULKER_SHELL: 750
+    NETHERITE_INGOT: 5625
+
+mob-money:
+  enabled: true
+  # Base cap (normal preset). Pay per mob AND this cap scale by the
+  # difficulty coins multiplier (super-easy x2: cap 7000 -> 14000
+  # per 20-minute window; Coin Boost pays above the cap).
+  # No single price exceeds the cap, so the priciest mob always
+  # pays in full into a fresh window.
+  cap-coins: 7000
+  window-minutes: 20
+  # Spawner/trial-spawned mobs pay 0 when spawn reason is known.
+  spawner-blacklist: true
+  prices:
+    ZOMBIE: 23
+    HUSK: 23
+    DROWNED: 27
+    ZOMBIE_VILLAGER: 27
+    SKELETON: 23
+    STRAY: 27
+    SPIDER: 23
+    CAVE_SPIDER: 30
+    CREEPER: 45
+    SLIME: 15
+    MAGMA_CUBE: 23
+    SILVERFISH: 15
+    ENDERMITE: 22
+    PHANTOM: 38
+    WITCH: 60
+    PILLAGER: 45
+    VINDICATOR: 68
+    EVOKER: 180
+    VEX: 38
+    RAVAGER: 375
+    GUARDIAN: 68
+    ELDER_GUARDIAN: 600
+    SHULKER: 90
+    ENDERMAN: 57
+    BLAZE: 57
+    GHAST: 90
+    WITHER_SKELETON: 90
+    HOGLIN: 45
+    ZOGLIN: 53
+    PIGLIN_BRUTE: 120
+    WARDEN: 3000
+    WITHER: 4500
+    ENDER_DRAGON: 6000
+
+perks:
+  effect-caps:
+    # Potion amplifier cap for perk effects (4 = level V: Haste/Luck;
+    # Jump Boost hard-caps at amplifier 2 = level III in code).
+    # Same effect from several perks: highest level only.
+    max-amplifier: 4
+  # 24 tiered perks I/II/III/IV/V (Leap I..III only: Jump Boost
+  # III max), 6 each in Combat/Movement/
+  # Survival/Economy. GUI: 6-row menu, category tabs on top, Purse
+  # header, black border/gray inner/purple corners. Left-click buys/upgrades,
+  # right-click toggles an owned perk (shift-click also toggles).
+  # Base prices per tier scale by difficulty shop-price
+  # (super-easy 0.75, easy 0.9, normal 1, hard 1.25); perks
+  # cannot be sold (pure long-term coin sink). Default law:
+  # II = 3x I, III = 8x I, IV = 16x I, V = 32x I.
+  # Exact default totals: tier I 155,000 + II 465,000 + III
+  # 1,240,000 + IV 2,432,000 + V 4,864,000 = 9,156,000 Coins to
+  # max all 24 perks. IV/V are prestige tiers (small gains, double
+  # prices); every tier gains, no duplicate mechanics.
+  # Admin toggle per perk: enabled: false (owned tiers kept, effect
+  # off, buying blocked). prices: is the base charge per tier; a
+  # shorter list caps that perk's max tier.
+  # config-version: 3 = unique-owner table, list exact (deleted
+  # entries stay deleted). Older lists migrate known perks to the
+  # single-mechanic table, prices/owned tiers kept. Pre-2 lists:
+  # known I..III perks gain IV/V, new perks are appended, owned
+  # tiers preserved, nothing re-charged. An old single-price list
+  # upgrades the same way (owned = tier I).
+  # Fall Guard is 15/30/45/60/75% - never immunity. TOTAL fall
+  # reduction from all sources (Fall Guard, Resistance, Feather
+  # Falling, Feather Falling+, Building buff) caps
+  # at 75% of the fall damage; the shop damage handler enforces
+  # the 25% floor last. No perk grants Slow Falling.
+  # Unique owner per mechanic (docs/EFFECT-MATRIX.md): no two
+  # perks grant the same potion. Telekinesis = Level 6 only,
+  # Magnet = skill-total only. Neither is a perk or enchant.
+  # Hard caps in code: potion level V (Haste/Luck only; Jump Boost
+  # level III max), XP Boost +80%, Coin Boost
+  # +75%, flat Resistance 25%, Might +10%, Dodge 5%, Endurance /
+  # Durability Soul 50%, Fall Guard 75% (total cap above),
+  # Elytra Guard / Antidote / Keeper / Second Wind 100%,
+  # Shop Discount +5% (total discount cap 20%).
+  # effects tokens are NAME[:amplifier] (amplifier 0 = level I);
+  # a pinned amplifier adds a weaker secondary effect beside the
+  # primary. Unique-owner: one effect per perk, no bundles.
+  config-version: 3
+  second-wind-cooldown-minutes: [30, 20, 10, 7, 5]
+  # HARD CAP: total NON-FALL damage reduction from ALL Lotus
+  # sources (Resistance / Water Breathing perks here, Protection+
+  # + Last Stand in LotusEnchants, combined multiplicatively)
+  # never passes this percent of the pre-Lotus damage. Validation
+  # clamps it to at most 75. Poison/Wither are exempt (Antidote
+  # owns them, up to full immunity at tier V). Keep the same value
+  # in LotusEnchants effects.damage-reduction-cap-percent - the
+  # stricter (lower) cap wins when both modules are installed.
+  # Armor absorption hearts refill at most once a minute:
+  # toggling the perk off/on never refills consumed hearts.
+  damage-reduction-cap-percent: 75
+  list:
+    # Combat
+    - {id: vampire, category: combat, enabled: true, name: "&c&lVampire", prices: [5000, 15000, 40000, 80000, 160000], icon: REDSTONE, values: [2, 3, 4, 5, 6], desc: "Heal on every mob kill.", tier-desc: ["Heal 1 heart per mob kill", "Heal 1.5 hearts per kill", "Heal 2 hearts per mob kill", "Heal 2.5 hearts per kill", "Heal 3 hearts per mob kill"]}
+    - {id: armor, category: combat, enabled: true, name: "&f&lArmor", prices: [8000, 24000, 64000, 128000, 256000], icon: IRON_CHESTPLATE, values: [1, 2, 3, 4, 5], desc: "Bonus hearts refill each minute.", tier-desc: ["+1 bonus heart", "+2 bonus hearts", "+3 bonus hearts", "+4 bonus hearts", "+5 bonus hearts"]}
+    - {id: resistance, category: combat, enabled: true, name: "&f&lResistance", prices: [8000, 24000, 64000, 128000, 256000], icon: SHIELD, values: [5, 10, 15, 20, 25], desc: "Less damage, except poison.", tier-desc: ["Take 5% less damage", "Take 10% less damage", "Take 15% less damage", "Take 20% less damage", "Take 25% less damage"]}
+    - {id: second_wind, category: combat, enabled: true, name: "&6&lSecond Wind", prices: [12000, 36000, 96000, 192000, 384000], icon: TOTEM_OF_UNDYING, values: [25, 50, 75, 85, 95], desc: "Cheat death, then it recharges.", tier-desc: ["25% health, back in 30 minutes", "50% health, back in 20 minutes", "75% health, back in 10 minutes", "85% health, back in 7 minutes", "95% health, back in 5 minutes"]}
+    - {id: might, category: combat, enabled: true, name: "&c&lMight", prices: [9000, 27000, 72000, 144000, 288000], icon: BLAZE_POWDER, values: [2, 4, 6, 8, 10], desc: "Hit mobs harder.", tier-desc: ["+2% damage to mobs", "+4% damage to mobs", "+6% damage to mobs", "+8% damage to mobs", "+10% damage to mobs"]}
+    - {id: dodge, category: combat, enabled: true, name: "&f&lDodge", prices: [9000, 27000, 72000, 144000, 288000], icon: ENDER_PEARL, values: [1, 2, 3, 4, 5], desc: "Sometimes a mob hit just misses.", tier-desc: ["1% chance a mob hit misses", "2% chance a mob hit misses", "3% chance a mob hit misses", "4% chance a mob hit misses", "5% chance a mob hit misses"]}
+    # Movement
+    - {id: swift, category: movement, enabled: true, name: "&b&lSwift", prices: [4000, 12000, 32000, 64000, 128000], icon: FEATHER, values: [10, 20, 30, 40, 50], desc: "Move faster, always on.", tier-desc: ["+10% movement speed", "+20% movement speed", "+30% movement speed", "+40% movement speed", "+50% movement speed"]}
+    - {id: leap, category: movement, enabled: true, name: "&a&lLeap", prices: [3000, 9000, 24000], icon: RABBIT_FOOT, effects: ["JUMP:0,JUMP_BOOST:0", "JUMP:1,JUMP_BOOST:1", "JUMP:2,JUMP_BOOST:2"], amplifiers: [0, 1, 2], desc: "Jump higher, always on.", tier-desc: ["Jump Boost I", "Jump Boost II", "Jump Boost III"]}
+    - {id: fall_guard, category: movement, enabled: true, name: "&f&lFall Guard", prices: [4000, 12000, 32000, 64000, 128000], icon: SLIME_BLOCK, values: [15, 30, 45, 60, 75], desc: "Softer landings. Total cap 75%.", tier-desc: ["15% less fall damage", "30% less fall damage", "45% less fall damage", "60% less fall damage", "75% less fall damage"]}
+    - {id: swim_soul, category: movement, enabled: true, name: "&b&lSwim Soul", prices: [7000, 21000, 56000, 112000, 224000], icon: PUFFERFISH, values: [10, 20, 30, 40, 50], effects: ["DOLPHINS_GRACE:0", "DOLPHINS_GRACE:0", "DOLPHINS_GRACE:0", "DOLPHINS_GRACE:0", "DOLPHINS_GRACE:0"], amplifiers: [0, 0, 0, 0, 0], desc: "Dolphin's Grace and a swim push.", tier-desc: ["Swim push +1% every half second", "Swim push +2% every half second", "Swim push +3% every half second", "Swim push +4% every half second", "Swim push +5% every half second"]}
+    - {id: endurance, category: movement, enabled: true, name: "&6&lEndurance", prices: [4000, 12000, 32000, 64000, 128000], icon: COOKED_BEEF, values: [10, 20, 30, 40, 50], desc: "Hunger drains slower.", tier-desc: ["10% chance to keep hunger", "20% chance to keep hunger", "30% chance to keep hunger", "40% chance to keep hunger", "50% chance to keep hunger"]}
+    - {id: elytra_guard, category: movement, enabled: true, name: "&d&lElytra Guard", prices: [6000, 18000, 48000, 96000, 192000], icon: ELYTRA, values: [20, 40, 60, 80, 100], desc: "Your elytra wears slower.", tier-desc: ["20% chance of no elytra wear", "40% chance of no elytra wear", "60% chance of no elytra wear", "80% chance of no elytra wear", "Elytra never wears out"]}
+    # Survival
+    - {id: night_eyes, category: survival, enabled: true, name: "&b&lNight Eyes", prices: [3000, 9000, 24000, 48000, 96000], icon: ENDER_EYE, values: [8, 12, 16, 20, 24], effects: ["NIGHT_VISION:0", "NIGHT_VISION:0", "NIGHT_VISION:0", "NIGHT_VISION:0", "NIGHT_VISION:0"], amplifiers: [0, 0, 0, 0, 0], desc: "See in the dark. Hostiles glow.", tier-desc: ["Hostiles glow within 8 blocks", "Hostiles glow within 12 blocks", "Hostiles glow within 16 blocks", "Hostiles glow within 20 blocks", "Hostiles glow within 24 blocks"]}
+    - {id: regeneration, category: survival, enabled: true, name: "&d&lRegeneration", prices: [9000, 27000, 72000, 144000, 288000], icon: GOLDEN_APPLE, values: [1, 2, 3, 4, 5], desc: "Slowly heal, always on.", tier-desc: ["Heal 1 heart every minute", "Heal 2 hearts every minute", "Heal 3 hearts every minute", "Heal 4 hearts every minute", "Heal 5 hearts every minute"]}
+    - {id: water_breathing, category: survival, enabled: true, name: "&b&lWater Breathing", prices: [3000, 9000, 24000, 48000, 96000], icon: TROPICAL_FISH, values: [10, 20, 30, 40, 50], effects: ["WATER_BREATHING:0", "WATER_BREATHING:0", "WATER_BREATHING:0", "WATER_BREATHING:0", "WATER_BREATHING:0"], amplifiers: [0, 0, 0, 0, 0], desc: "Breathe underwater, always on.", tier-desc: ["10% less damage underwater", "20% less damage underwater", "30% less damage underwater", "40% less damage underwater", "50% less damage underwater"]}
+    - {id: fire_resistance, category: survival, enabled: true, name: "&6&lFire Resistance", prices: [6000, 18000, 48000, 96000, 192000], icon: MAGMA_CREAM, values: [20, 40, 60, 80, 100], effects: ["FIRE_RESISTANCE:0", "FIRE_RESISTANCE:0", "FIRE_RESISTANCE:0", "FIRE_RESISTANCE:0", "FIRE_RESISTANCE:0"], amplifiers: [0, 0, 0, 0, 0], desc: "Fire and lava cannot hurt you.", tier-desc: ["20% of mob meat drops cooked", "40% of mob meat drops cooked", "60% of mob meat drops cooked", "80% of mob meat drops cooked", "All mob meat drops cooked"]}
+    - {id: keeper, category: survival, enabled: true, name: "&d&lKeeper", prices: [6000, 18000, 48000, 96000, 192000], icon: ENCHANTED_BOOK, values: [50, 75, 100, 100, 100], desc: "Death takes less from you.", tier-desc: ["Keep 50% XP on death", "Keep 75% XP on death", "Keep 100% XP on death", "Keep hotbar + 100% XP on death", "Keep inventory + 100% XP"]}
+    - {id: antidote, category: survival, enabled: true, name: "&a&lAntidote", prices: [5000, 15000, 40000, 80000, 160000], icon: MILK_BUCKET, values: [20, 40, 60, 80, 100], desc: "Poison and wither bite less.", tier-desc: ["20% less poison/wither damage", "40% less poison/wither damage", "60% less poison/wither damage", "80% less poison/wither damage", "No poison or wither damage"]}
+    # Economy
+    - {id: haste, category: economy, enabled: true, name: "&e&lHaste", prices: [6000, 18000, 48000, 96000, 192000], icon: GOLDEN_PICKAXE, effects: ["FAST_DIGGING:0,HASTE:0", "FAST_DIGGING:1,HASTE:1", "FAST_DIGGING:2,HASTE:2", "FAST_DIGGING:3,HASTE:3", "FAST_DIGGING:4,HASTE:4"], amplifiers: [0, 1, 2, 3, 4], desc: "Mine faster, always on.", tier-desc: ["Haste I", "Haste II", "Haste III", "Haste IV", "Haste V"]}
+    - {id: fortune_soul, category: economy, enabled: true, name: "&6&lLoot Luck", prices: [7000, 21000, 56000, 112000, 224000], icon: GOLDEN_CARROT, effects: ["LUCK:0", "LUCK:1", "LUCK:2", "LUCK:3", "LUCK:4"], amplifiers: [0, 1, 2, 3, 4], desc: "Luckier loot and fishing.", tier-desc: ["Luck I", "Luck II", "Luck III", "Luck IV", "Luck V"]}
+    - {id: xp_boost, category: economy, enabled: true, name: "&a&lXP Boost", prices: [8000, 24000, 64000, 128000, 256000], icon: EXPERIENCE_BOTTLE, values: [10, 25, 50, 65, 80], desc: "More experience from everything.", tier-desc: ["+10% XP, bottles excluded", "+25% XP, bottles excluded", "+50% XP, bottles excluded", "+65% XP, bottles excluded", "+80% XP, bottles excluded"]}
+    - {id: coin_boost, category: economy, enabled: true, name: "&6&lCoin Boost", prices: [10000, 30000, 80000, 160000, 320000], icon: GOLD_INGOT, values: [10, 25, 50, 60, 75], desc: "More Coins from Lotus income.", tier-desc: ["+10% Lotus income Coins", "+25% Lotus income Coins", "+50% Lotus income Coins", "+60% Lotus income Coins", "+75% Lotus income Coins"]}
+    - {id: shop_discount, category: economy, enabled: true, name: "&b&lShop Discount", prices: [5000, 15000, 40000, 80000, 160000], icon: LODESTONE, values: [1, 2, 3, 4, 5], desc: "Shop prices drop. Cap 20% total.", tier-desc: ["+1% shop discount", "+2% shop discount", "+3% shop discount", "+4% shop discount", "+5% shop discount"]}
+    - {id: durability_soul, category: economy, enabled: true, name: "&f&lDurability Soul", prices: [8000, 24000, 64000, 128000, 256000], icon: ANVIL, values: [10, 20, 30, 40, 50], desc: "Gear wears slower, not elytra.", tier-desc: ["10% chance gear takes no wear", "20% chance gear takes no wear", "30% chance gear takes no wear", "40% chance gear takes no wear", "50% chance gear takes no wear"]}
+  # Legacy single-value fallback for a pre-tier vampire entry without
+  # values: tier I heal in HP, II = 1.5x, III = 2x, IV = 2.5x, V = 3x.
+  vampire-heal: 2.0
+  effect-duration-seconds: 90
+
+backpack:
+  start-slots: 9
+  # slots: base price to unlock that size, scaled by difficulty
+  # shop-price (super-easy 0.75, easy 0.9, normal 1, hard 1.25)
+  unlocks:
+    18: 5000
+    27: 10000
+    36: 20000

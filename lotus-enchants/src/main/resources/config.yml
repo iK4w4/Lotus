@@ -1,0 +1,183 @@
+# LotusEnchants config. Prices, strengths, caps and GUI materials here;
+# catalogue (tiers/rarities/conflicts/icons) and hard safety caps are in code.
+# DIFFICULTY: Coin prices below are NORMAL-preset base values. The
+# LotusCore difficulty preset scales Coin costs by shopPrice and
+# Scavenger Coin rewards by coins at use time. XP-level costs are
+# never scaled. No Core difficulty (older Core) = x1.0.
+# Buy flow: hold gear, /lotus enchants, left-click buys the next tier
+# (Coins + XP levels), right-click removes for a partial refund.
+# Books (admin give) apply in an anvil; grindstone strips Lotus
+# enchants with the vanilla ones, no refund.
+# Reload live: /lotus enchants admin reload (config + messages).
+# Bad values never crash the plugin: console WARN names the key and
+# the default that was used instead.
+# Text supports & colour codes and &#RRGGBB hex (messages.yml).
+# Removed enchants (Telekinesis, Magnet, Bank): on join they are
+# stripped from carried gear/books and the full summed tier Coin
+# cost is refunded. Wisdom/Combo are now ultimates (I-III): tiers
+# above III clamp with the excess refunded at the old rarity, and
+# extra ultimates on one item strip with a full refund (one
+# ultimate per item, most valuable stays). An old config's
+# enchants.telekinesis/magnet/bank cost-multiplier keys are still
+# read for that refund basis - safe to delete once every player
+# has joined and migrated.
+# XP caps (hard, not configurable): Wisdom total bonus max +100%,
+# Experience/Wisdom final XP max 20000 per event; the remove
+# refund is exact XP points (Wisdom does not boost it).
+
+# Primary form is /lotus enchants (LotusCore router). false = the
+# short /enchants alias replies with the /lotus form; /lotus form
+# keeps working. With an older LotusCore (no router) the short form
+# stays on regardless, so the command never vanishes.
+# Config schema version, migrated automatically by LotusCore.
+# Do not edit by hand.
+config-version: 1
+
+commands:
+  short-aliases: true
+
+features:
+  gui: true
+  effects: true
+  anvil: true
+  grindstone: true
+  books: true
+  list: true
+
+# Price of buying tier t of an enchant:
+#   coins     = rarity coins * t*(t+1)/2 * cost-multiplier, then
+#               difficulty shopPrice scaling. Tier multipliers:
+#               I x1, II x3, III x6, IV x10, V x15.
+#   xp-levels = rarity xp-levels * t (vanilla levels, not scaled).
+# Example: Lifesteal (rare) I = 600 Coins + 3 levels,
+# V = 9,000 Coins + 15 levels. Ultimate Soul Eater III tier =
+# 60,000 Coins + 45 levels; I-III total = 100,000 Coins +
+# 15+30+45 levels held in sequence = 5,730 XP points. Sized for small co-op: maxing a
+# weapon + full armor + pickaxe is ~21h focused on super-easy,
+# ~56h normal, ~93h hard (mob money + Hunter job only;
+# drops/quests/daily shorten it). See docs/DIFFICULTY-20261231.md.
+costs:
+  common:    {coins: 100,   xp-levels: 1}
+  uncommon:  {coins: 250,   xp-levels: 2}
+  rare:      {coins: 600,   xp-levels: 3}
+  epic:      {coins: 1500,  xp-levels: 5}
+  legendary: {coins: 3000,  xp-levels: 8}
+  ultimate:  {coins: 10000, xp-levels: 15}
+  # Removing an enchant refunds this percent of the summed tier
+  # Coin prices at today's config/difficulty, plus this percent of
+  # the minimum XP POINTS the tier level-costs could have cost
+  # (never XP levels: refunding levels at a high current level
+  # would pay back far more points than were spent).
+  # Capped at 90 by validation: buy -> remove can never profit.
+  refund-percent: 50
+  # Anvil XP levels per enchant gained/upgraded, ADDED to vanilla cost.
+  anvil-xp-levels-per-enchant: 2
+
+limits:
+  # Normal enchants per item. The ONE ultimate slot is
+  # separate (SkyBlock): always allowed on top of this cap.
+  max-normal-enchants-per-item: 8
+  # Legacy key, read when the key above is absent:
+  # max-enchants-per-item: 8
+
+# Per-enchant switches. strength = effect value per tier (meaning in
+# the comment). cost-multiplier scales only that enchant's Coins.
+# Admin toggle (/lotus enchants admin toggle <enchant> [on|off])
+# writes enabled here and reloads.
+enchants:
+  lifesteal:           {enabled: true, strength: 0.5,  cost-multiplier: 1.0} # % of melee damage healed per tier
+  critical:            {enabled: true, strength: 4.0,  cost-multiplier: 1.0} # % chance per tier for +50% damage
+  first_strike:        {enabled: true, strength: 20.0, cost-multiplier: 1.0} # bonus % first-hit damage per tier
+  giant_killer:        {enabled: true, strength: 0.25, cost-multiplier: 1.0} # bonus % per tier per 1% target max-health advantage
+  execute:             {enabled: true, strength: 8.0,  cost-multiplier: 1.0} # bonus % per tier at 0 target health, scaled by missing health
+  thunderlord:         {enabled: true, strength: 2.0,  cost-multiplier: 1.0} # flat bonus damage per tier on the strike
+  venom:               {enabled: true, strength: 3.0,  cost-multiplier: 1.0} # poison seconds per tier (level I/II/III at tier I/II/III+)
+  experience:          {enabled: true, strength: 20.0, cost-multiplier: 1.0} # bonus % kill + mining XP per tier
+  scavenger:           {enabled: true, strength: 2.0,  cost-multiplier: 1.0} # Coins per tier per mob kill
+  looting_plus:        {enabled: true, strength: 10.0, cost-multiplier: 1.0} # % chance per tier to duplicate one mob drop
+  soul_eater:          {enabled: true, strength: 10.0, cost-multiplier: 1.0} # ULTIMATE I-III; % of victim max health charged per tier
+  chimera:             {enabled: true, strength: 2.0,  cost-multiplier: 1.0} # ULTIMATE; bonus % damage per tier per other enchant on the weapon
+  combo:               {enabled: true, strength: 3.0,  cost-multiplier: 1.0} # ULTIMATE; bonus % damage per tier per combo stack
+  fatal_tempo:         {enabled: true, strength: 4.0,  cost-multiplier: 1.0} # ULTIMATE; bonus % attack speed per tier per stack
+  inferno:             {enabled: true, strength: 2.0,  cost-multiplier: 1.0} # ULTIMATE; ignite seconds per tier on the AoE proc
+  swarm:               {enabled: true, strength: 2.0,  cost-multiplier: 1.0} # ULTIMATE; bonus % damage per tier per nearby mob
+  one_for_all:         {enabled: true, strength: 50.0, cost-multiplier: 1.0} # ULTIMATE; bonus % damage per tier, blocks all other enchants
+  fortune_soul:        {enabled: true, strength: 8.0,  cost-multiplier: 1.0} # % chance per tier to duplicate one block drop
+  replenish:           {enabled: true, strength: 1.0,  cost-multiplier: 1.0} # single tier; replants using a seed
+  growth:              {enabled: true, strength: 1.0,  cost-multiplier: 1.0} # +max health per tier per piece
+  protection_plus:     {enabled: true, strength: 1.5,  cost-multiplier: 1.0} # -% damage taken per tier per piece
+  feather_falling_plus: {enabled: true, strength: 10.0, cost-multiplier: 1.0} # -% fall damage per tier: I 10 II 20 III 30 IV 40 V 50
+  depth_strider_plus:  {enabled: true, strength: 6.0,  cost-multiplier: 1.0} # bonus % swim speed per tier
+  sugar_rush:          {enabled: true, strength: 1.0,  cost-multiplier: 1.0} # Speed while sprinting, level rises with tier
+  thorns_plus:         {enabled: true, strength: 1.0,  cost-multiplier: 1.0} # % melee damage reflected per tier per piece
+  wisdom:              {enabled: true, strength: 10.0, cost-multiplier: 1.0} # ULTIMATE armor; bonus % XP gained per tier per piece
+  legion:              {enabled: true, strength: 1.0,  cost-multiplier: 1.0} # ULTIMATE armor; bonus % damage per tier per piece per nearby player
+  last_stand:          {enabled: true, strength: 5.0,  cost-multiplier: 1.0} # ULTIMATE armor; -% damage taken per tier per piece at low health
+
+effects:
+  lifesteal-cap: 4.0               # max health healed per hit
+  critical-bonus-percent: 50       # extra damage when Critical rolls
+  first-strike-window-seconds: 10  # no hit on target for this long = first strike again
+  giant-killer-cap-percent: 100
+  thunderlord-hits: 3              # strike on every Nth hit
+  thunderlord-cooldown-seconds: 2
+  combo-window-seconds: 4
+  combo-max-stacks: 10
+  soul-eater-cap: 40               # max charged bonus damage
+  protection-cap-percent: 60       # Protection+ total over all pieces
+  wisdom-cap-percent: 100          # Wisdom total over all pieces (hard max 100 = 2x XP)
+  thorns-plus-cap-percent: 25      # Thorns+ total reflect over all pieces
+  chimera-cap-percent: 30          # Chimera total bonus cap
+  legion-radius: 10                # blocks counted for Legion players
+  legion-max-players: 5            # players counted at most
+  legion-cap-percent: 15           # Legion total bonus cap
+  last-stand-health-percent: 40    # Last Stand active at/below this HP %
+  last-stand-cap-percent: 40       # Last Stand total reduction cap
+  fatal-tempo-max-stacks: 5
+  fatal-tempo-window-seconds: 4     # stacks decay after this long
+  inferno-hits: 5                  # proc on every Nth hit
+  inferno-radius: 4                # AoE ignite radius
+  inferno-cooldown-seconds: 3
+  swarm-radius: 8                  # blocks counted for Swarm mobs
+  swarm-max-mobs: 10               # mobs counted at most
+  swarm-cap-percent: 60            # Swarm total bonus cap
+  # HARD CAP: total fall-damage reduction from ALL Lotus sources
+  # (Feather Falling+ + LotusSkills Building buff + LotusShop Fall
+  # Guard perk, combined multiplicatively) never passes this.
+  # Validation clamps it to at most 75 - fall damage can never be
+  # fully negated by Lotus, whatever the perk/buff/enchant combo.
+  # Lower it here if you want falls to hurt more.
+  fall-reduction-cap-percent: 75
+  # HARD CAP: total NON-FALL damage reduction from ALL Lotus
+  # sources (Protection+ + Last Stand here, Resistance / Water
+  # Breathing perks in LotusShop, combined multiplicatively)
+  # never passes this percent of the pre-Lotus damage. Validation
+  # clamps it to at most 75. Poison/Wither are exempt (Antidote
+  # perk owns them, up to full immunity at tier V); void/suicide/
+  # starvation/magic are never reduced; Poison/Wither still get
+  # Protection+/Last Stand but are exempt from this cap. Keep the same value in
+  # LotusShop perks.damage-reduction-cap-percent - the stricter
+  # (lower) cap wins when both modules are installed.
+  damage-reduction-cap-percent: 75
+  armor-interval-ticks: 20         # Growth / Sugar Rush / Depth Strider+ refresh
+  scavenger-on-players: false      # pay Scavenger Coins for player kills too
+  looting-plus-on-players: false   # duplicate a player-death drop stack too
+  world-blacklist: []              # worlds where enchant effects do nothing
+
+# 54 slots, every slot filled: black border, uniform dark-gray
+# inner fill, purple corners only. Slot 4 previews the hand item;
+# row 1 is Weapon/Tool/Armor/Ultimate tabs; bottom row is the
+# Back arrow 45, Legend 49 (right/shift-click removes), Close barrier 53.
+gui:
+  title: "&d&l✦ ENCHANTS ✦"
+  filler: BLACK_STAINED_GLASS_PANE   # border
+  checker: GRAY_STAINED_GLASS_PANE   # uniform inner fill
+  corner: PURPLE_STAINED_GLASS_PANE  # four corners only
+  accent: GRAY_STAINED_GLASS_PANE    # separators between tabs
+  header: ENCHANTING_TABLE           # empty-tab card icon
+  disabled: GRAY_DYE                 # locked (disabled) enchant icon
+  sounds:
+    open:   {sound: BLOCK_ENCHANTMENT_TABLE_USE, volume: 0.8, pitch: 1.0}
+    buy:    {sound: ENTITY_PLAYER_LEVELUP, volume: 0.8, pitch: 1.2}
+    remove: {sound: BLOCK_GRINDSTONE_USE, volume: 0.8, pitch: 1.0}
+    denied: {sound: ENTITY_VILLAGER_NO, volume: 0.8, pitch: 1.0}

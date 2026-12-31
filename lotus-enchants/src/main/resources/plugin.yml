@@ -1,0 +1,51 @@
+name: LotusEnchants
+version: '${project.version}'
+main: io.github.ik4w4.lotus.enchants.LotusEnchantsPlugin
+api-version: '${lotus.api.version}'
+author: iK4w4
+description: SkyBlock-style custom enchants bought with Coins and XP levels
+depend: [LotusCore]
+# Load after Skills/Shop (damage-cap floor) and Pets (pet PDC guard).
+softdepend: [LotusSkills, LotusShop, LotusPets]
+# Primary form is /lotus enchants via the LotusCore router (GUI for the
+# item in hand, list, admin toggle/give/reload). The command below is
+# the short alias (commands.short-aliases in config.yml); both forms
+# run the same executor and check the same permission nodes in code.
+commands:
+  enchants:
+    description: Open the enchants GUI for the item in hand (admin branch needs lotus.enchants.admin)
+    usage: /lotus enchants [list | admin <toggle|give|reload> ...]
+# This module declares only its own nodes. The lotus.player / lotus.admin
+# parents (children: every module's use / admin node) are declared once
+# by LotusCore; Bukkit resolves children by name across plugins, but a
+# second declaration of the same parent here would clash with Core's.
+permissions:
+  lotus.enchants.use:
+    description: Use LotusEnchants player commands (/lotus enchants, list) and buy/remove enchants
+    default: true
+    children:
+      lotus.enchants.enchants: true
+      lotus.enchants.list: true
+  lotus.enchants.admin:
+    description: Administer LotusEnchants (/lotus enchants admin toggle/give/reload)
+    default: op
+    children:
+      lotus.enchants.use: true
+      lotus.enchants.admin.toggle: true
+      lotus.enchants.admin.give: true
+      lotus.enchants.admin.reload: true
+  lotus.enchants.enchants:
+    description: LotusEnchants player command (enchants)
+    default: true
+  lotus.enchants.list:
+    description: LotusEnchants player command (list)
+    default: true
+  lotus.enchants.admin.toggle:
+    description: LotusEnchants admin (toggle)
+    default: op
+  lotus.enchants.admin.give:
+    description: LotusEnchants admin (give)
+    default: op
+  lotus.enchants.admin.reload:
+    description: LotusEnchants admin (reload)
+    default: op

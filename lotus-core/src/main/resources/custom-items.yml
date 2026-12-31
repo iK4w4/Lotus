@@ -1,0 +1,16 @@
+# LotusCore custom items - define items here, no code needed.
+# Give in game: /lotus item give <id> [player] [amount]
+# List ids:     /lotus item list
+# Reload:       /lotus reload
+# Built items carry PDC lotus:custom_item = <id> so other plugins
+# can recognise them. Colours: '&' codes and &#RRGGBB hex.
+items:
+  lotus-token:
+    material: EMERALD
+    name: "&d&lLotus Token"
+    # Footer "CUSTOM · ITEM" is added for you, in name colour.
+    lore:
+      - "&7A token of the Lotus."
+    glow: true
+    unbreakable: false
+    custom-model-data: 0

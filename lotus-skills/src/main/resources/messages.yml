@@ -1,0 +1,220 @@
+# LotusSkills messages. Every player-facing string lives here.
+# Colours: & codes (e.g. &6&l) and hex &#RRGGBB.
+# {placeholders} are filled by the plugin; keep their names.
+# Deleting a key is safe: the built-in default is used and a WARN logs.
+
+player-only: "&cPlayer-only command."
+no-permission: "&cNo permission."
+feature-disabled: "&cDisabled."
+toggle-usage: "&e/{command} &7[on|off]"
+toggle-state: "&f{name}: {state}{extra}"
+toggle-on: "&aOn"
+toggle-off: "&cOff"
+telekinesis-locked-extra: " &7· &cLocked &7Level {level}"
+
+level-up: "&6&l★ {color}{skill} &fLevel {level} &7· &6+{coins} Coins &7· &b+{level_xp} Level experience{key}{emblem}"
+level-up-key: " &7· &d+{keys}x Crate Key"
+level-up-item: " &7· &e+{amount}x {item}"
+emblem-master: "&b★ Master"
+emblem-grandmaster: "&d♛ Grandmaster"
+emblem-eternal: "&6✦ Eternal"
+
+daily-bonus-actionbar: "&6★ Daily +{percent}%"
+xpfb-entry: "{color}+{amount} {skill} experience &7· &f{into}/{needed} &a{percent}%"
+xpfb-separator: " &7| "
+xpfb-max: "Maximum"
+
+streak-reward: "&6&l🎁 Streak Day {day} &7· &6+{coins} Coins"
+streak-reward-key: " &7· &d+Crate Key"
+streak-reward-item: " &7· &e+{amount}x {item}"
+
+quest-already-claimed: "&eAlready claimed."
+quest-not-enough: "&c✖ Need &f{amount}x {item}&c, have &f{have}"
+quest-save-failed: "&c✖ Save failed. Nothing taken."
+purse-clamped: "&c⚠ Purse full: &6{coins} Coins &cnot paid"
+quest-complete: "&a✔ Quest &7· &6+{coins} Coins &7· &b+{level_xp} Level experience"
+quest-complete-keys: " &7· &d+{keys}x Crate Key"
+
+job-joined: "&a✔ Job: &f&l{job}"
+job-left: "&a✔ Left job: &f&l{job}"
+
+crate-key-name: "&f&lCommon Crate Key"
+crate-key-lore:
+  - "&7Opens the &fCommon Crate&7."
+  - "&e▶ Use &f/lotus crate"
+  - ""
+  - "&f&lCOMMON · KEY"
+
+gui-filler-name: " "
+gui-skill-name: "{color}&l{skill} &7Level {level}"
+gui-skill-lore:
+  - "{pips}"
+  - "&a{bar} &f{progress}"
+gui-skill-click: "&e▶ Click to open the roadmap"
+gui-skill-experience: "&7Experience: &f{into} &7/ &f{needed}"
+gui-skill-experience-max: "&7Total experience: &f{total}"
+gui-total-lore:
+  - "&7Magnet radius: &b{radius}"
+gui-magnet-next-line:
+  - "&7Next radius at total &f{next_total}"
+gui-magnet-max-line:
+  - "&7Magnet radius is maximum"
+gui-telekinesis-line:
+  - "&7Telekinesis: {telekinesis}"
+gui-daily-bonus-line:
+  - "&7Daily bonus per skill: &a+{daily_bonus}%"
+gui-header-name: "&d&l✦ SKILLS ✦"
+gui-header-lore:
+  - "&7Total level: &6{total} &7of &f{max_total}"
+  - "&7Prize at every skill level"
+  - "&7Buffs grow with each level"
+gui-skills-legend-lore:
+  - "&7Six pips show level progress"
+gui-how-lore:
+  - "&7Mine, farm, fight, chop, fish,"
+  - "&7enchant and build to train."
+  - "&e/lotus telekinesis"
+gui-telekinesis-state-on:
+  - "&aOn"
+gui-telekinesis-state-off:
+  - "&cOff"
+gui-telekinesis-state-locked:
+  - "&c✖ Locked, Level {level}"
+gui-quests-header-name: "&6&l✦ QUESTS ✦"
+gui-quests-header-lore:
+  - "&7Deliver items for rewards"
+  - "&7Rewards scale with difficulty"
+gui-jobs-header-name: "&a&l✦ JOBS ✦"
+gui-jobs-header-lore:
+  - "&7Earn Coins by training a skill"
+  - "&7One job at a time."
+gui-roadmap-name: "{color}&l{skill} &7Level {level}"
+gui-roadmap-lore:
+  - "&7Prize: &6{coins} Coins"
+  - "&7Prize: &b{level_xp} Level experience"
+gui-roadmap-key-line:
+  - "&dCrate Keys: +{keys}"
+gui-roadmap-item-line:
+  - "&e+{amount}x {item}"
+gui-quest-key-line:
+  - "&dCrate Keys: +{keys}"
+gui-roadmap-emblem-line:
+  - "{emblem}"
+gui-roadmap-claimed:
+  - "&a✔ Claimed"
+gui-roadmap-next:
+  - "&6▶ Next prize"
+gui-roadmap-locked:
+  - "&7✖ Locked"
+gui-roadmap-legend-claimed-lore:
+  - "&7Prize already paid"
+gui-roadmap-legend-next-lore:
+  - "&7Earn this level next"
+gui-roadmap-legend-locked-lore:
+  - "&7Reach this level to earn"
+gui-roadmap-legend-milestone-name: "&d✦ Milestone"
+gui-roadmap-legend-milestone-lore:
+  - "&7Every tenth level"
+gui-roadmap-needs:
+  - "&7Total experience: &b{xp}"
+gui-quest-easy-name: "&a&lEasy &7Daily Quest"
+gui-quest-medium-name: "&e&lMedium &7Daily Quest"
+gui-quest-hard-name: "&c&lHard &7Daily Quest"
+gui-quest-weekly-name: "&d&lWeekly Quest"
+gui-quest-lore:
+  - "{pips}"
+  - "&7Deliver &b{amount}x &f{item}"
+  - "&7Progress: {progress_color}{have} &7/ &f{amount}"
+  - "&7Reward: &6{coins} Coins"
+  - "&7Reward: &b{level_xp} Level experience"
+  - "{state}"
+gui-quest-state-claimed:
+  - "&a✔ Claimed"
+gui-quest-state-ready:
+  - "&e▶ Click to collect"
+gui-quest-state-locked:
+  - "&7✖ Items still needed"
+gui-streak-name: "&6&lStreak &7Day &f{day}"
+gui-streak-lore:
+  - "{pips}"
+  - "&7Log in daily for Coins"
+  - "&7Today: &6{coins} Coins"
+gui-streak-key-line:
+  - "&dCrate Keys: +1 every {days} days"
+gui-streak-item-line:
+  - "&7+{amount}x {item} every {days} days"
+gui-quests-legend-lore:
+  - "&7Shop-bought items never count"
+  - "&7Worn items never count"
+gui-jobs-legend-lore:
+  - "&7Switch jobs at any time"
+  - "&7Pay needs the matching skill"
+  - "&7Training has no pay limit"
+gui-reset-name: "&b&lReset"
+gui-reset-lore:
+  - "&7Daily reset at midnight"
+  - "&7Weekly reset on Monday"
+  - "&7Reset time zone:"
+  - "&f{timezone}"
+gui-job-name: "&a&l{job}"
+gui-job-lore:
+  - "&7Train {color}{skill}&7, earn Coins"
+  - "&7Pay: &6{pay} Coins &7per experience"
+  - ""
+  - "&e▶ Click to {action}"
+gui-job-join:
+  - "join"
+gui-job-leave:
+  - "leave"
+alias-disabled: "&cUse &e/lotus {command}&c."
+skills-info: "&d&l✦ Skills &7· total &6{total} &7· &e/lotus skills &7for the roadmap"
+streak-info: "&6&lStreak &fDay {day}"
+# Admin set/add grant ALL crossed level prizes by default (coins,
+# Level XP, Crate Keys, effects, emblems; difficulty-scaled, chat
+# summary). Add the trailing word noprizes to skip granting.
+# Needs lotus.skills.admin.
+admin-help: "&e/lotus skills admin &7set <player> <skill> <level> [noprizes] | add <player> <skill> <xp> [noprizes] | reset <player> [skill] | key give <player> [amount] | reload"
+admin-set-usage: "&e/lotus skills admin set|add &7<player> <skill> <level|xp> [noprizes]"
+admin-unknown-player: "&cUnknown player: &f{player}"
+admin-unknown-skill: "&cUnknown skill: &f{skill}"
+admin-bad-amount: "&cBad amount: &f{amount} &7· max &f{max}"
+admin-set-done-noprizes: "&a✔ &f{player} {skill} Level {level} &7· &f{xp} experience &7· no prizes"
+admin-set-done-prizes: "&a✔ &f{player} {skill} Level {level} &7· &f{xp} experience &7· &a+{coins} Coins &7· &b+{level_xp} Level experience &7· &d+{keys}x Key"
+admin-prizes-online-only: "&c✖ &f{player} &cmust be online. Nothing changed."
+prize-summary-header: "&6&l★ SKILL LEVEL UP"
+admin-summary-player: "&f{player} &7· {line}"
+prize-summary-skill: "{color}&l{skill} &fLevel {from} &e→ {color}&lLevel {to}"
+prize-summary-coins: "&a+{coins} Coins"
+prize-summary-level-xp: "&b+{level_xp} Level experience"
+prize-summary-items: "{items}"
+prize-summary-item-key: "&d+{keys}x Crate Key"
+prize-summary-milestone-items: "&e+{amount}x milestone item"
+prize-summary-emblem: "{emblem}"
+prize-summary-effect: "&a{effect}"
+buffs-usage: "&e/lotus skills buffs &7[on|off|<skill> on|off]"
+buffs-header: "&d&l✦ Buffs {state}"
+buffs-line: "&f{skill} {state}"
+buffs-set-global: "&a✔ Buffs {state}"
+buffs-set-skill: "&a✔ {skill} buffs {state}"
+gui-buff-lore:
+  - "{buff1}"
+  - "{buff2}"
+gui-buff-off: "&cOff"
+gui-buff-mining-1: "&7Extra ore drop chance: &a{value}"
+gui-buff-mining-2: "&7Experience from ores: &a+{value}"
+gui-buff-farming-1: "&7Extra crop drop chance: &a{value}"
+gui-buff-farming-2: "&7Saturation per harvest: &a+{value}"
+gui-buff-combat-1: "&7Damage dealt: &a+{value}"
+gui-buff-combat-2: "&7Critical hits deal x{crit}: &a{value}"
+gui-buff-foraging-1: "&7Extra log drop chance: &a{value}"
+gui-buff-foraging-2: "&7Apple drop chance: &a{value}"
+gui-buff-fishing-1: "&7Treasure on catch: &a{value}"
+gui-buff-fishing-2: "&7Experience per catch: &a+{value}"
+gui-buff-enchanting-1: "&7All experience gained: &a+{value}"
+gui-buff-enchanting-2: "&7Lapis refund chance: &a{value}"
+gui-buff-building-1: "&7Fall damage taken: &a-{value}"
+gui-buff-building-2: "&7Speed holding a block: &a+{value}"
+admin-reset-done: "&a✔ &f{player} {skill} &areset to Level 1"
+admin-key-done: "&a✔ Gave &f{amount}x &dCrate Key &a→ &f{player}"
+admin-key-received: "&a✔ +{amount}x &dCrate Key &7· &e/lotus crate"
+admin-reloaded: "&a✔ Reloaded."

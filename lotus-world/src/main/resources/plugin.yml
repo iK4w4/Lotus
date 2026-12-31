@@ -1,0 +1,208 @@
+name: LotusWorld
+version: '${project.version}'
+main: io.github.ik4w4.lotus.world.LotusWorldPlugin
+api-version: '${lotus.api.version}'
+author: iK4w4
+description: Lobby, NPCs, claims, RTP, homes, daily, boss, chat, tab, sidebar
+depend: [LotusCore]
+softdepend: [LotusSkills, LotusShop, LotusEnchants, LotusChance, LotusPets, LuckPerms]
+# Primary form is /lotus <sub> via the LotusCore router (lobby, spawn,
+# claim, rtp, rtpback, sethome, home, delhome, back, tpa, tpaccept,
+# tpdeny, daily, boss, rules, commands; admin: /lotus world ...). The
+# commands below are the short aliases (commands.short-aliases in
+# config.yml); both forms run the same executor and check the same
+# permission nodes in code.
+commands:
+  lotusworld:
+    description: LotusWorld admin (same as /lotus world)
+    usage: /lotus world <setlobby|setsurvival|lobby|npc|claim|home|homes|delhome|cooldowns|boss|reload>
+  lobby:
+    description: "Teleport to the lobby (admin: /lotus lobby setup wizard, generate, undo, ...)"
+    usage: /lotus lobby [setup|generate|undo|backup|export|import|info|...]
+  spawn:
+    description: Teleport to the lobby
+    usage: /lotus spawn
+  claim:
+    description: Land claims
+    usage: /lotus claim <pos1|pos2|buy|info|list|remove|trust>
+  rtp:
+    description: Random teleport
+    usage: /lotus rtp
+  rtpback:
+    description: Return to where you RTP'd from
+    usage: /lotus rtpback
+  sethome:
+    description: Set a home
+    usage: /lotus sethome [name]
+  home:
+    description: Teleport home
+    usage: /lotus home [name]
+  delhome:
+    description: Delete a home
+    usage: /lotus delhome [name]
+  back:
+    description: Return to death/logout location
+    usage: /lotus back
+  tpa:
+    description: Ask to teleport to a player
+    usage: /lotus tpa <player>
+  tpaccept:
+    description: Accept a teleport request
+    usage: /lotus tpaccept
+  tpdeny:
+    description: Deny a teleport request
+    usage: /lotus tpdeny
+  daily:
+    description: Claim daily Coins
+    usage: /lotus daily
+  boss:
+    description: Open the Lotus boss GUI
+    usage: /lotus boss
+  rules:
+    description: Server rules
+    usage: /lotus rules
+  commands:
+    description: Grouped command help
+    usage: /lotus commands
+# This module declares only its own nodes. The lotus.player / lotus.admin
+# parents (children: every module's use / admin node) are declared once
+# by LotusCore; Bukkit resolves children by name across plugins, but a
+# second declaration of the same parent here would clash with Core's.
+# lotus.rank.<name> display flags are declared by LotusCore (default
+# false) and granted by a permission plugin; custom rank names in
+# config.yml should be declared the same way.
+permissions:
+  lotus.world.use:
+    description: Use LotusWorld player commands (/lotus lobby, claim, rtp, home, tpa, daily, boss, rules, ...)
+    default: true
+    children:
+      lotus.world.daily: true
+      lotus.world.boss: true
+      lotus.world.claim: true
+      lotus.world.home: true
+      lotus.world.sethome: true
+      lotus.world.delhome: true
+      lotus.world.tpa: true
+      lotus.world.tpaccept: true
+      lotus.world.tpdeny: true
+      lotus.world.rtp: true
+      lotus.world.rtpback: true
+      lotus.world.back: true
+      lotus.world.lobby: true
+      lotus.world.spawn: true
+      lotus.world.rules: true
+      lotus.world.commands: true
+  lotus.world.admin:
+    description: LotusWorld admin (/lotus world ..., /lotus lobby setup wizard) and bypasses (cooldowns, claim/lobby protection)
+    default: op
+    children:
+      lotus.world.use: true
+      lotus.claim.bypass: true
+      lotus.homes.admin: true
+      lotus.world.admin.setlobby: true
+      lotus.world.admin.setsurvival: true
+      lotus.world.admin.lobby: true
+      lotus.world.admin.npc: true
+      lotus.world.admin.claim: true
+      lotus.world.admin.home: true
+      lotus.world.admin.homes: true
+      lotus.world.admin.delhome: true
+      lotus.world.admin.cooldowns: true
+      lotus.world.admin.boss: true
+      lotus.world.admin.reload: true
+  lotus.claim.bypass:
+    description: Build inside other players' claims (moderator grant, no full admin)
+    default: false
+  lotus.homes.guest:
+    description: 1 home
+    default: true
+  lotus.homes.friend:
+    description: 2 homes
+    default: false
+  lotus.homes.vip:
+    description: 5 homes
+    default: false
+  lotus.homes.admin:
+    description: 5 homes (granted by lotus.world.admin)
+    default: false
+  lotus.world.daily:
+    description: LotusWorld player command (daily)
+    default: true
+  lotus.world.boss:
+    description: LotusWorld player command (boss)
+    default: true
+  lotus.world.claim:
+    description: LotusWorld player command (claim)
+    default: true
+  lotus.world.home:
+    description: LotusWorld player command (home)
+    default: true
+  lotus.world.sethome:
+    description: LotusWorld player command (sethome)
+    default: true
+  lotus.world.delhome:
+    description: LotusWorld player command (delhome)
+    default: true
+  lotus.world.tpa:
+    description: LotusWorld player command (tpa)
+    default: true
+  lotus.world.tpaccept:
+    description: LotusWorld player command (tpaccept)
+    default: true
+  lotus.world.tpdeny:
+    description: LotusWorld player command (tpdeny)
+    default: true
+  lotus.world.rtp:
+    description: LotusWorld player command (rtp)
+    default: true
+  lotus.world.rtpback:
+    description: LotusWorld player command (rtpback)
+    default: true
+  lotus.world.back:
+    description: LotusWorld player command (back)
+    default: true
+  lotus.world.lobby:
+    description: LotusWorld player command (lobby)
+    default: true
+  lotus.world.spawn:
+    description: LotusWorld player command (spawn)
+    default: true
+  lotus.world.rules:
+    description: LotusWorld player command (rules)
+    default: true
+  lotus.world.commands:
+    description: LotusWorld player command (commands)
+    default: true
+  lotus.world.admin.setlobby:
+    description: LotusWorld admin (setlobby)
+    default: op
+  lotus.world.admin.setsurvival:
+    description: LotusWorld admin (setsurvival)
+    default: op
+  lotus.world.admin.lobby:
+    description: LotusWorld admin (lobby)
+    default: op
+  lotus.world.admin.npc:
+    description: LotusWorld admin (npc)
+    default: op
+  lotus.world.admin.claim:
+    description: LotusWorld admin (claim)
+    default: op
+  lotus.world.admin.home:
+    description: LotusWorld admin (home)
+    default: op
+  lotus.world.admin.homes:
+    description: LotusWorld admin (homes)
+    default: op
+  lotus.world.admin.delhome:
+    description: LotusWorld admin (delhome)
+    default: op
+  lotus.world.admin.cooldowns:
+    description: LotusWorld admin (cooldowns)
+    default: op
+  lotus.world.admin.boss:
+    description: LotusWorld admin (boss)
+    default: op
+  lotus.world.admin.reload:
+    description: LotusWorld admin (reload)
+    default: op

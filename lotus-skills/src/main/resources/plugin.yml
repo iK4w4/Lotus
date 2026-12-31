@@ -1,0 +1,100 @@
+name: LotusSkills
+version: '${project.version}'
+main: io.github.ik4w4.lotus.skills.LotusSkillsPlugin
+api-version: '${lotus.api.version}'
+author: iK4w4
+description: Skills, quests, jobs, Telekinesis, Magnet
+depend: [LotusCore]
+softdepend: [LotusShop, LotusWorld, LotusEnchants, LotusChance, LotusPets, LuckPerms]
+# Primary form is /lotus <sub> via the LotusCore router (skills, quests,
+# jobs, streak, telekinesis, magnet, xpfb). The commands below are the
+# short aliases (commands.short-aliases in config.yml); both forms run
+# the same executor and check the same permission nodes in code.
+commands:
+  skills:
+    description: Open the skills menu (admin branch needs lotus.skills.admin)
+    usage: /lotus skills [admin <set|add> <player> <skill> <level|xp> [noprizes] | admin <reset|key|reload> ...]
+  quests:
+    description: Open daily and weekly quests
+    usage: /lotus quests
+  jobs:
+    description: Pick or leave a job
+    usage: /lotus jobs
+  streak:
+    description: Show your login streak
+    usage: /lotus streak
+  xpfb:
+    description: Toggle XP actionbar feedback
+    usage: /lotus xpfb [on|off]
+  telekinesis:
+    description: Toggle Telekinesis (unlock level from LotusCore)
+    usage: /lotus telekinesis [on|off]
+  magnet:
+    description: Toggle Magnet (unlocks at total skill 25)
+    usage: /lotus magnet [on|off]
+# This module declares only its own nodes. The lotus.player / lotus.admin
+# parents (children: every module's use / admin node) are declared once
+# by LotusCore; Bukkit resolves children by name across plugins, but a
+# second declaration of the same parent here would clash with Core's.
+permissions:
+  lotus.skills.use:
+    description: Use LotusSkills player commands (/lotus skills, quests, jobs, streak, toggles)
+    default: true
+    children:
+      lotus.skills.skills: true
+      lotus.skills.quests: true
+      lotus.skills.jobs: true
+      lotus.skills.streak: true
+      lotus.skills.xpfb: true
+      lotus.skills.telekinesis: true
+      lotus.skills.magnet: true
+  lotus.skills.admin:
+    description: Administer LotusSkills (/lotus skills admin set/add/reset/key/reload)
+    default: op
+    children:
+      lotus.skills.use: true
+      lotus.skills.admin.set: true
+      lotus.skills.admin.add: true
+      lotus.skills.admin.reset: true
+      lotus.skills.admin.key: true
+      lotus.skills.admin.reload: true
+      lotus.skills.admin.buffs: true
+  lotus.skills.skills:
+    description: LotusSkills player command (skills)
+    default: true
+  lotus.skills.quests:
+    description: LotusSkills player command (quests)
+    default: true
+  lotus.skills.jobs:
+    description: LotusSkills player command (jobs)
+    default: true
+  lotus.skills.streak:
+    description: LotusSkills player command (streak)
+    default: true
+  lotus.skills.xpfb:
+    description: LotusSkills player command (xpfb)
+    default: true
+  lotus.skills.telekinesis:
+    description: LotusSkills player command (telekinesis)
+    default: true
+  lotus.skills.magnet:
+    description: LotusSkills player command (magnet)
+    default: true
+  lotus.skills.admin.set:
+    description: LotusSkills admin (set)
+    default: op
+  lotus.skills.admin.add:
+    description: LotusSkills admin (add)
+    default: op
+  lotus.skills.admin.reset:
+    description: LotusSkills admin (reset)
+    default: op
+  lotus.skills.admin.key:
+    description: LotusSkills admin (key)
+    default: op
+  lotus.skills.admin.reload:
+    description: LotusSkills admin (reload)
+    default: op
+  lotus.skills.admin.buffs:
+    description: LotusSkills admin (buff toggles)
+    default: op

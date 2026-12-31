@@ -1,0 +1,1 @@
+{"required":true,"package":"io.github.ik4w4.lotus.fabric.mixin","compatibilityLevel":"JAVA_25","mixins":["ExplosionMixin","PistonMixin","FluidMixin","FireMixin","SpawnMixin","DropMixin","PickupMixin"],"injectors":{"defaultRequire":1}}

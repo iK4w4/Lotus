@@ -1,0 +1,60 @@
+# Lotus 0.1.0
+## Added
+- Platform proof: Modern jars boot-tested on Purpur 26.4.1 (all 7 modules); Fabric 26.3 jars boot-tested on Quilt Loader 0.30.2 / Minecraft 26.3 after lowering the fabricloader bound to >=0.19.5 (Quilt 26.4.1 blocked by Fabric API's >=0.20.0 gate); Folia/Spigot/Bukkit/Forge still not claimed
+- Server profiles: `/lotus setup` wizard + `/lotus preset casual|skyblock|hardcore|minimal|custom` set difficulty and every feature toggle in one command, live, absent modules skipped
+- `/lotus features [module] [feature] [on|off]` unified feature toggles
+- Custom items with no code: `plugins/LotusCore/custom-items.yml`, `/lotus item give|list`, PDC `lotus:custom_item`
+- API 1.1: profile, addon menu cards, custom items, PresetChangeEvent + FeatureToggleEvent, `%lotus_profile%` / `%lotus_difficulty%` placeholders
+- Config schema versioning (`config-version`) with automatic migration of every module config
+- Beginner guide docs/PRESETS.md and advanced guide docs/EXPANDING.md
+- LotusCore, LotusSkills, LotusShop, LotusWorld, LotusEnchants, LotusChance, LotusPets - Classic and Modern builds (14 jars)
+- LotusChance: tiered crates and gambling split out of LotusShop, with automatic config/data migration
+- LotusPets: companion pets split out of LotusShop, with automatic config/data migration
+- Boss in LotusWorld (`/lotus boss`); the top damage dealer gets a Common Crate Key when LotusChance is installed (config: each qualified fighter)
+- LotusEnchants: 28 custom enchants bought with Coins + XP levels, anvil books, grindstone strip
+- Gambling: coin flip, dice, slots, roulette, progressive jackpot - in-game Coins only, exact Average return in GUI
+- LotusChance odds disclosure: % + 1-in-X on every prize/game, profit-hit/median/house-keep per tier, weighted spin frames, profit-only celebration, session net, reality check every 50 plays, daily-limit warning at 80%
+- Tiered crates Common/Rare/Epic/Legendary/Mythic/Divine with pity and duplicate protection
+- 24 tiered perks I-V, total fall-damage reduction capped at 75% from all sources
+- Deep customization: config/messages/GUI/sounds/toggles/validation, live /lotus reload
+- Public events, PlaceholderAPI expansion, Vault economy provider
+- Vault both ways: `economy.provider: lotus|vault-external` - keep Lotus balances and serve them through Vault, or spend an existing Vault economy (EssentialsX etc.) for every Lotus balance, /pay, shop and reward, with a WARN + lotus fallback when no external provider is present
+- LotusCore: Coins economy with transaction ledger, Level to 120 with prize Coins, /menu GUI, SQLite data
+- LotusSkills: 7 skills to 60 with prize Coins and Crate Keys, daily/weekly quests, jobs, Telekinesis, Magnet, login streak, free farming with no XP caps
+- LotusShop: category shop GUI with quantity buying, sell/sellall with arbitrage audit, mob money, 24 perks, backpack
+- LotusWorld: protected lobby with setup wizard, backup/undo and schematic export/import, clickable NPCs, land claims, RTP, homes, TPA, chat/tab/sidebar
+- Difficulty presets (super-easy/easy/normal/hard/custom) scaling rewards across the suite, normal by default
+- Launch listings: flagship listings/lotus.md plus keyword titles and summaries for all 7 module listings, docs/SUPPORT.md, docs/SCREENSHOTS.md shot list
+- Rewards ledger docs/REWARDS.md + scripts/reward-audit.py: exact lifetime math and arbitrage audit for every prize
+- Level milestone bonuses at 10/25/50/75/100/120, skill milestone items (Golden Apples/Totem), escalating skill Crate Keys (14 per skill, 98 lifetime)
+- Quest Crate Keys (hard +1, weekly +2), login-streak key every 7 days + Golden Apples every 30 days, Fisher/Enchanter jobs, boss Level XP
+- LotusPets recall: `/lotus pets recall` (also `/pets recall`) teleports the active pet to the visible anchor instantly
+## Changed
+- Difficulty rework (docs/DIFFICULTY-20261231.md): one canonical curve in Core - coin rewards scale by coins, every coin cost (shop, perks, backpack, enchant Coins, XP bottles, pets) by shop-price (super-easy 0.75, easy 0.9, normal 1, hard 1.25), claims by claim-cost (0.5/0.75/1/1.5); job pay double-scale fixed (base XP x pay x coins, was 5.33x/action super-easy); gamble/crate odds and Average return, caps, effect strengths and cooldowns never scale
+- XP bottles friendlier: Grand 500 XP/750, Titanic 2,500/3,000, Colossal 6,000/6,000 base (1.5/1.2/1 Coins per XP, was 2/1.5/1), difficulty-scaled (super-easy 563/2,250/4,500), lore shows exact price + Coins/XP rate, unsellable and XP-Boost-proof as before
+- Leap capped at Jump Boost III: 3 tiers (3,000/9,000/24,000), IV/V removed with exact owner refund on join (IV 48,000, V 144,000), Jump Boost hard-capped at amplifier 2 in code; perk sink 9,300,000 -> 9,156,000
+- Crate tier icons distinct at a glance: Common chest, Rare blue / Epic purple / Legendary orange / Mythic magenta shulker box (rarity colours), Divine beacon; header ender chest no longer reused by tiers (Paper + Fabric + NeoForge)
+- Chance clean: crate hub tiers spaced 20/22/24 + 29/31/33 both platforms; mod crate cards now show beat-key %/median/house-per-100/pity streak like Paper, and mod reads tier pity/enabled, key-price floors, game min/max/cooldown and gamble/crates enabled config (daily-limit 0 stays off under wealth scaling); CONFIG-LotusChance regenerated from shipped config (148 leaves, 49 message keys)
+- Enchant economy rebalanced for small co-op: rarity Coin/XP costs cut ~3-4x (Ultimate 40,000+35 -> 10,000+15 per tier base), XP bottles resized (Grand 500 XP/1,000, Titanic 2,500/3,750, Colossal 6,000/6,000), mob money +50% with cap 4,000 -> 7,000, job pay 2/3 -> 3/4 per XP; maxing weapon+armor+pickaxe drops from ~109h to ~15h focused on super-easy (mob money + Hunter job only)
+- Enchants clean: Legend 49 only (no remove-mode toggle), distinct First Strike/Wisdom icons, dead remove-mode messages removed, `book` alias documented; mod enchants now read Paper cost/strength/max/refund config keys and render names-only SkyBlock item lore (blue pairs, bold pink Ultimate, rarity footer)
+- RTP reworked both platforms: stand-still warmup (move/hurt cancels, cooldown refunded), actionbar search progress, stratified search points, no treetop/cliff/near-player landings, landing message with biome + distance + direction, formatted cooldown/retry; mod RTP now reads the same `rtp.*` config and biome/lobby rules as Paper
+- Boss moved from LotusShop to LotusWorld: `/lotus boss` GUI, `lotus.world.boss` / `lotus.world.admin.boss` (`/lotus world boss reset <player>`), one-time migration of boss config, messages and cooldowns from LotusShop (source files untouched); LotusShop is shop/sell/sellall/worth/mob money/perks/backpack only
+- Rewards rework: quests pay ~3x delivered sell value (collecting always beats selling), boss pool 1,500 -> 12,000, mob-money cap 1,200 -> 4,000 with 33 mob types, /daily grows to 7,500 at day 30, skill daily bonus +100%
+- Every crate entry pays Coins + a useful item (XP Bottles/Golden Apples/Totem/God Apple/Elytra) at unchanged Average prize, pity Average prize and key prices
+- Paper jars are Paper only: Folia is not supported, Modern jars boot-tested on Purpur 26.4.1 only, Spigot/Bukkit not claimed, stated in every listing, docs/SUPPORT.md and README
+- Fabric and NeoForge ports for 26.3 and 26.4.1 (separate jars, Java 25, boot-proven locally, not in the Paper listings); Fabric 26.3 jars boot-tested on Quilt Loader 0.30.2 / Minecraft 26.3 only (Quilt 26.4.1 not claimed), Forge not supported
+- Modern build (Paper 1.20.5 - 26.4.1) is primary; Classic build (Paper 1.16.5 - 1.20.4) is frozen at 0.1
+- Suite-wide lore rework (Core ~80 lines, Skills ~95, Shop 24 perks + 118 perk tiers + 39 items, World ~130, Chance ~95): plain words only (Average return/prize, Balance, Level; no RTP/EV/avg/Bal/Lv), every line at most 32 visible chars, footers/pips where tiered, no duplicate lines
+- Scoreboard remade Fabric-style after the pre-Lotus AETHER SMP StyledSidebars design: date, ⏣ world, separators, exact comma Purse under 100M (compact above), coloured Level/Rank/Players/Ping, live Objective/Daily, /lotus menu footer; configurable `presentation.sidebar-lines`, fixed entry keys update in place with no flicker, 40-tick refresh by default
+
+## Fixed
+- Enchant lore SkyBlock rework (docs/LORE-STANDARD.md): item rarity earned by enchant count (1-2 Rare, 3-4 Epic, 5-7 Legendary, 8+ Mythic, Ultimate counts 2 with Epic floor), name recolours to rarity, item lore names only (blue enchant pairs at most 28 visible chars, Ultimate bold pink on its own line, blank, bold rarity footer such as MYTHIC AXE; no Stats block on items, full stats on GUI cards/books), no abbreviations; lore rebuild idempotent (duplicated footers and retired Stats blocks strip anywhere, existing items clean on join); Ultimate enchants only in the Ultimate tab; card refund lines show percent of total paid + Coins/XP points back (refund never exceeds total paid)
+- LotusPets AI rework: vanilla AI off on Paper/Fabric/NeoForge, SkyBlock anchor glide (ground scan, flyer/axolotl hover+bob, facing, teleport past 16), pets can never wander or escape; short nameplate default, friendly right-click hearts
+- LotusPets visibility: anchor moved from behind the owner (invisible in first person) to front-right right 1.25 + forward 1.35 (1.84 blocks, 42.8 degrees right of view centre, inside FOV 70), short pink name always visible by default, Paper auto-resummon when the active pet entity dies, despawns or chunk-unloads
+- Setup flow unified: Paper `/lotus setup` gains the mod Difficulty cycle, Feature Toggles page and Admin Hub (same slots); `/lotus features` and `/lotus admin` open the GUI for players, console keeps text; hand-tuning difficulty marks the profile custom
+- Mod lobby fluid/fire/mob-spawn/item-drop/item-pickup toggles now enforced (were stored only), Paper semantics incl. claim fluid/fire/pickup; boss summon blocked in lobby/other claims on Paper too, lobby protection is a full-height XZ cylinder everywhere
+- Boss key never lost: offline (or LotusChance absent) top fighter key queues pending and delivers on join, claim-once, no expiry; offline Coin Boost now applied on Paper; lobby schematics are canonical JSON v1 on every platform, legacy mod `.txt` still imports
+- Level prizes now scale with the difficulty coins multiplier like every other coin reward (super-easy lifetime 1,642,293 -> 3,284,586 with milestone bonuses)
+- Loss-making quests removed/repriced (Totem/God Apple/Beacon deliveries paid less than selling the item)
+- Mob-money prices above the window cap (Warden/Wither/Ender Dragon) no longer truncate into a fresh window
+- Refund XP is never boosted: mod Wisdom suppression on enchant-remove refunds fixed, and Skills/Shop refund amplification closed in the same round, so a refund always pays the exact XP points shown

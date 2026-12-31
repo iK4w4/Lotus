@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.github.ik4w4</groupId>
+  <artifactId>lotus-parent</artifactId>
+  <version>0.1.0</version>
+  <packaging>pom</packaging>
+  <name>Lotus</name>
+  <description>Free Paper plugin suite (Classic 1.16.5-1.20.4 frozen, Modern 1.20.5-26.4.1): progression, economy, shop, world, enchant, chance and pet systems for small co-op SMP servers.</description>
+
+  <modules>
+    <module>lotus-core</module>
+    <module>lotus-skills</module>
+    <module>lotus-shop</module>
+    <module>lotus-world</module>
+    <module>lotus-enchants</module>
+    <module>lotus-chance</module>
+    <module>lotus-pets</module>
+  </modules>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Two builds per module (decision 2026-12-29 Tehran), split at the
+         1.20.5 break (item components + Java 21):
+           classic (-Pclassic, default): 1.16.5-1.20.4, compile floor API
+             1.16.5, Java 8 bytecode, api-version 1.16.
+           modern  (-Pmodern): 1.20.5-26.4.1, compile floor API 1.20.5,
+             Java 21 bytecode, api-version 1.20.5.
+         Each tier compiles against its OLDEST supported API, so no tier can
+         accidentally call an API its floor server lacks. Coordinates verified
+         in PaperMC repo metadata 2026-12-29 Tehran: pre-1.17 Paper API is
+         com.destroystokyo.paper, 1.17+ is io.papermc.paper. -->
+    <maven.compiler.release>8</maven.compiler.release>
+    <paper.api.group>com.destroystokyo.paper</paper.api.group>
+    <paper.api.version>1.16.5-R0.1-SNAPSHOT</paper.api.version>
+    <lotus.tier>classic</lotus.tier>
+    <lotus.api.version>1.16</lotus.api.version>
+    <!-- Pinned so a build never floats on Maven/plugin metadata
+         (reproducibility; also lets an offline -o build fail fast with a
+         named missing artifact instead of a metadata lookup). -->
+    <junit.version>5.11.4</junit.version>
+    <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
+    <maven.resources.plugin.version>3.3.1</maven.resources.plugin.version>
+    <maven.jar.plugin.version>3.4.2</maven.jar.plugin.version>
+    <maven.surefire.plugin.version>3.5.2</maven.surefire.plugin.version>
+  </properties>
+
+  <repositories>
+    <repository>
+      <id>papermc</id>
+      <url>https://repo.papermc.io/repository/maven-public/</url>
+    </repository>
+    <repository>
+      <id>placeholderapi</id>
+      <url>https://repo.helpch.at/releases/</url>
+    </repository>
+    <repository>
+      <id>jitpack.io</id>
+      <url>https://jitpack.io</url>
+    </repository>
+  </repositories>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>${paper.api.group}</groupId>
+        <artifactId>paper-api</artifactId>
+        <version>${paper.api.version}</version>
+        <scope>provided</scope>
+      </dependency>
+      <dependency>
+        <groupId>io.github.ik4w4</groupId>
+        <artifactId>lotus-core</artifactId>
+        <version>${project.version}</version>
+        <scope>provided</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <version>${junit.version}</version>
+        <scope>test</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <!-- Test wiring: every module's pure-logic harness
+       (src/test/java/.../*LogicTest.java, main() + non-zero exit on
+       failure) is run by Surefire through a one-method JUnit bridge
+       (*LogicBridgeTest). failIfNoTests below stops a module silently
+       passing with zero tests. The harnesses still run standalone:
+         java -cp <test-classes>:<classes> io.github.ik4w4.lotus.<m>.<X>LogicTest
+       scripts/build-javac.sh is the offline equivalent (no downloads). -->
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>${maven.compiler.plugin.version}</version>
+          <configuration>
+            <release>${maven.compiler.release}</release>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>${maven.resources.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>${maven.jar.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>${maven.surefire.plugin.version}</version>
+          <configuration>
+            <failIfNoTests>true</failIfNoTests>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <profile>
+      <id>classic</id>
+      <activation><activeByDefault>true</activeByDefault></activation>
+      <properties>
+        <maven.compiler.release>8</maven.compiler.release>
+        <paper.api.group>com.destroystokyo.paper</paper.api.group>
+        <paper.api.version>1.16.5-R0.1-SNAPSHOT</paper.api.version>
+        <lotus.tier>classic</lotus.tier>
+        <lotus.api.version>1.16</lotus.api.version>
+      </properties>
+    </profile>
+    <profile>
+      <id>modern</id>
+      <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <paper.api.group>io.papermc.paper</paper.api.group>
+        <paper.api.version>1.20.5-R0.1-SNAPSHOT</paper.api.version>
+        <lotus.tier>modern</lotus.tier>
+        <lotus.api.version>1.20.5</lotus.api.version>
+      </properties>
+    </profile>
+  </profiles>
+</project>

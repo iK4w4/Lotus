@@ -1,0 +1,501 @@
+# LotusWorld config. All numbers here, none hardcoded.
+# DIFFICULTY: claim cost, daily rewards and the boss pool below are
+# NORMAL-preset base values. The LotusCore difficulty preset scales
+# them at use time: claim total x claimCost, daily reward and boss
+# pool x coins, boss Level XP x levelXp. No Core difficulty
+# (older Core) = x1.0.
+# Set lobby in game: /lotus lobby setup (admin wizard: template, size,
+# materials, protection, spawn/NPC positions, hologram), or stand where
+# players should spawn and run /lotus world setlobby.
+# Reload live: /lotus world reload (config, messages, NPCs, tab, sidebar).
+# Bad values never crash the plugin: console WARN names the key and the
+# default that was used instead.
+# Text supports & colour codes and &#RRGGBB hex everywhere (chat, tab,
+# sidebar, NPC names, rules, titles, messages.yml).
+# Placeholders in chat/tab/nametag/sidebar/header/footer/rules/titles:
+#   {player} {name} {level} {rank} {rank_name} {coins} {purse} {balance}
+#   {online} {players} {ping} {world}   ({message} chat only, {detail} death)
+
+# Turn whole features off. Commands of a disabled feature reply with the
+# feature-disabled message; protection of a disabled feature stops too.
+# Primary form is /lotus <sub> (LotusCore router): /lotus lobby,
+# /lotus claim, /lotus rtp, /lotus home, /lotus daily, ... and admin
+# /lotus world ... Short aliases (/claim, /lotusworld, ...) run the
+# same code. false = short forms reply with the /lotus form; /lotus
+# forms keep working. With an older LotusCore (no router) short
+# forms stay on regardless, so commands never vanish.
+# Config schema version, migrated automatically by LotusCore.
+# Do not edit by hand.
+config-version: 1
+
+commands:
+  short-aliases: true
+
+features:
+  lobby: true
+  npc: true
+  claim: true
+  rtp: true
+  homes: true
+  back: true
+  tpa: true
+  chat: true
+  tab: true
+  sidebar: true
+  nametag: true
+  daily: true
+  boss: true
+  rules: true
+  commands: true
+  starter-kit: true
+  welcome: true
+  death-messages: true
+
+# Task intervals in ticks (20 ticks = 1 second).
+intervals:
+  sidebar-ticks: 40        # tab + sidebar refresh
+  npc-look-ticks: 40       # NPCs turn toward the nearest player
+  void-rescue-ticks: 40    # lobby void check
+  cleanup-ticks: 200       # expire tpa requests, prune cooldowns
+
+lobby:
+  join-to-lobby: true
+  protection-radius: 32        # blocks around lobby point
+  op-bypass: false             # admins also blocked in lobby unless true
+  block-mob-spawn: true        # legacy switch, ANDed with protection.mob-spawn
+  void-rescue: true            # fell below Y within lobby XZ radius -> back
+  void-rescue-y: 0
+  # ONE welcome block: the chat block in messages.yml
+  # (lobby.welcome / lobby.welcome-no-lobby). The title is OFF by
+  # default (blank) so join never shows the same welcome twice;
+  # set a title here only if you want it INSTEAD of reading chat.
+  # Subtitles below are used only when welcome-title is non-blank:
+  # lobby set = SURVIVAL NPC text, unset = /lotus menu + /lotus rtp.
+  welcome-title: ""
+  welcome-subtitle: "&fRight-click &a&lSURVIVAL &fto play"
+  welcome-subtitle-no-lobby: "&e/lotus menu &7· &e/lotus rtp &fto play"
+  welcome-title-fade-in: 10
+  welcome-title-stay: 60
+  welcome-title-fade-out: 10
+  starter-kit:                 # MATERIAL:amount (1-64), first join only
+    - "STONE_SWORD:1"
+    - "STONE_PICKAXE:1"
+    - "STONE_AXE:1"
+    - "BREAD:16"
+    - "TORCH:32"
+    - "PURPLE_BED:1"
+    - "OAK_BOAT:1"
+  # true = blocked inside the protection radius (op-bypass still applies).
+  protection:
+    break: true
+    place: true
+    interact: true             # chests/doors/buttons; pressure plates exempt
+    bucket: true
+    pvp: true                  # player vs player, incl. arrows
+    mob-damage: true           # hitting mobs, and mobs hitting players
+    explosions: true           # explosion in lobby cancelled, blocks stripped
+    pistons: true
+    fluid: true                # water/lava flowing in from outside
+    fire: true                 # ignite + burn
+    mob-spawn: true
+    hunger: false
+    fall-damage: false
+    environment-damage: false  # fire/drowning/etc (void rescue still applies)
+    item-drop: false
+    item-pickup: false
+  # --- Lobby setup wizard (/lotus lobby setup, admin) ---
+  # The wizard and /lotus lobby <...> admin commands write these keys
+  # back into this file (comments are preserved). Spawn/NPC positions
+  # stored here are authoritative: on enable/reload they sync into the
+  # database the teleport/NPC systems read. Blank spawn = use the
+  # /lotus world setlobby point from the database instead.
+  spawn: ""                    # "world|x|y|z|yaw|pitch", set by wizard
+  npc-positions: {}            # type: "world|x|y|z|yaw|pitch"
+  npc-ring-radius: 6.0         # /lotus lobby npcring distance from spawn
+  # Generated lobby template. size = radius in blocks from the centre,
+  # depth = layers incl. the floor top (void-island cone shrinks by 1
+  # per layer). Generate: /lotus lobby generate [template] [size]
+  # [depth] [palette] - the region is snapshotted first, undo with
+  # /lotus lobby undo. Templates: void-island, flat, platform, none.
+  template:
+    type: "void-island"
+    size: 16
+    depth: 6
+    min-size: 4
+    max-size: 48
+    max-depth: 32
+    max-blocks: 120000         # safety cap, generation refuses above it
+    palette: "lotus"           # lotus|classic|desert|nether|end|custom
+    # Roles: surface (floor), subsurface (under floor), core (deep),
+    # trim (edge ring), accent (centre marker + island tip), path
+    # (centre cross). Edit any preset, or use custom: the wizard
+    # material picker and /lotus lobby material <role> <MATERIAL>
+    # write into custom and select it. Unknown/non-block materials
+    # log WARN and fall back to the lotus preset value for that role.
+    palettes:
+      lotus:   {surface: "GRASS_BLOCK", subsurface: "DIRT", core: "STONE", trim: "PURPLE_CONCRETE", accent: "GLOWSTONE", path: "GRAVEL"}
+      classic: {surface: "GRASS_BLOCK", subsurface: "DIRT", core: "COBBLESTONE", trim: "OAK_PLANKS", accent: "GLOWSTONE", path: "GRAVEL"}
+      desert:  {surface: "SAND", subsurface: "SANDSTONE", core: "CUT_SANDSTONE", trim: "RED_SANDSTONE", accent: "SEA_LANTERN", path: "SMOOTH_SANDSTONE"}
+      nether:  {surface: "CRIMSON_NYLIUM", subsurface: "NETHERRACK", core: "BASALT", trim: "NETHER_BRICKS", accent: "GLOWSTONE", path: "SOUL_SOIL"}
+      end:     {surface: "END_STONE", subsurface: "END_STONE", core: "END_STONE_BRICKS", trim: "PURPUR_BLOCK", accent: "SEA_LANTERN", path: "OBSIDIAN"}
+      custom:  {surface: "GRASS_BLOCK", subsurface: "DIRT", core: "STONE", trim: "PURPLE_CONCRETE", accent: "GLOWSTONE", path: "GRAVEL"}
+    # Materials offered by the wizard material picker page.
+    gui-materials:
+      - "GRASS_BLOCK"
+      - "DIRT"
+      - "STONE"
+      - "COBBLESTONE"
+      - "STONE_BRICKS"
+      - "OAK_PLANKS"
+      - "QUARTZ_BLOCK"
+      - "PURPLE_CONCRETE"
+      - "WHITE_CONCRETE"
+      - "BLACK_CONCRETE"
+      - "GLOWSTONE"
+      - "SEA_LANTERN"
+      - "SANDSTONE"
+      - "NETHER_BRICKS"
+      - "END_STONE"
+      - "END_STONE_BRICKS"
+      - "PURPUR_BLOCK"
+      - "OBSIDIAN"
+      - "GRAVEL"
+      - "GLASS"
+      - "PRISMARINE"
+  # Floating text above the spawn (invisible armor stands, one per
+  # line; blank lines keep their spacing). Edit lines in the wizard
+  # (click a line, type in chat) or /lotus lobby hologram line <n> <text>.
+  hologram:
+    enabled: true
+    offset-y: 3.4              # anchor height above the spawn point
+    line-spacing: 0.28
+    max-lines: 8
+    lines:
+      - "&d&l✦ LOTUS ✦"
+      - "&fRight-click &a&lSURVIVAL &fto play"
+      - "&e/lotus menu"
+  # Ambient particle ring around the spawn (only while a player is
+  # in the lobby world nearby). Type is a Bukkit Particle name.
+  particles:
+    enabled: true
+    type: "END_ROD"
+    interval-ticks: 20
+    count: 16                  # points on the ring per burst
+    radius: 5.0
+    speed: 0.01
+  # Region snapshots before generate/import/undo, kept in
+  # plugins/LotusWorld/lobby-backups/ (JSON, air included).
+  backup:
+    max-backups: 10            # oldest pruned past this; 0 = keep all
+  # JSON schematics in plugins/LotusWorld/schematics/:
+  # /lotus lobby export <name> [size], /lotus lobby import <name>.
+  schematic:
+    max-blocks: 200000         # import/export safety cap
+
+npc:
+  look-at-player: true
+  look-radius: 8
+  click-cooldown-ms: 500       # per player, stops click spam / double fire
+  survival-teleport: false     # false = SURVIVAL NPC runs RTP; true = teleport
+                               # to /lotusworld setsurvival point
+  # Add your own type by adding it to names/helmets/commands, then
+  # /lotusworld npc create <type>. "survival" is special (RTP/teleport).
+  names:
+    shop: "&6&lSHOP"
+    quests: "&b&lQUESTS"
+    level: "&d&lLEVEL"
+    daily: "&e&lDAILY"
+    survival: "&a&lSURVIVAL"
+    menu: "&f&lMENU"
+  helmets:                     # material name, blank = none
+    shop: "GOLDEN_HELMET"
+    quests: "CHAINMAIL_HELMET"
+    level: "DIAMOND_HELMET"
+    daily: "IRON_HELMET"
+    survival: "NETHERITE_HELMET"
+    menu: ""
+  commands:                    # run as the clicking player, no leading /
+    shop: "lotus shop"
+    quests: "lotus quests"
+    level: "lotus level"
+    daily: "lotus daily"
+    menu: "lotus menu"
+
+claim:
+  # Base cost (normal preset). Difficulty claimCost scales the TOTAL
+  # (area x cost-per-block), not the per-block price, so 16x16 costs
+  # 128 super-easy (x0.5), 256 normal, 384 hard (x1.5). The scaled amount is charged and stored;
+  # /claim info and /claim list show that stored paid cost.
+  cost-per-block: 1            # 16x16 = 256 blocks = 256 Coins at normal
+  min-side: 8
+  max-side: 64
+  max-area: 4096               # width x depth cap on top of side limits
+  max-per-player: 3
+  refund-percent: 50           # % of STORED paid cost: 16x16 bought at
+                               # 256 refunds 128; bought on hard at 320
+                               # refunds 160, whatever the preset is now
+  piston-buffer: 16            # pistons blocked within 16 of others' claims
+  separation-buffer: 0         # new claims must stay this far from others
+  trust-limit: 20              # max trusted players per claim
+  admin-bypass: true           # lotus.world.admin / lotus.claim.bypass build
+  explosion-protection: true   # claimed blocks survive explosions
+  piston-protection: true
+  fluid-protection: true       # fluid cannot flow in from outside a claim
+  fire-protection: true        # spread/burn blocked (flint owner still can)
+  automation-protection: true  # hoppers/dispensers/droppers cannot move
+                               # items across a claim border: no hopper
+                               # draining or filling a claim chest from
+                               # outside, no dispenser firing into a
+                               # claim. Same-owner claims still connect,
+                               # and a dropper inside a claim may eject
+                               # into wilderness. false = vanilla.
+  pvp-allowed: true
+  block-mob-spawn: false
+  world-blacklist: []          # e.g. ["world_nether", "world_the_end"]
+
+rtp:
+  world: "world"
+  radius: 12000
+  min-radius: 1000
+  cooldown-seconds: 60
+  max-attempts: 12
+  warmup-seconds: 3            # stand still this long; move/hurt cancels (0 = instant)
+  avoid-players-radius: 32     # never land this close to another player (0 = off)
+  max-slope: 3                 # reject cliff edges: neighbour height diff over this
+  center-on-spawn: true        # false = centre on the player
+  generate-chunks: true        # false = only already-generated chunks land
+  avoid-claims: true           # never land inside a claim
+  avoid-lobby: true
+  biome-blacklist:
+    - "OCEAN"
+    - "DEEP_OCEAN"
+    - "RIVER"
+    - "FROZEN_OCEAN"
+    - "DEEP_DARK"
+    - "LUSH_CAVES"
+    - "DRIPSTONE_CAVES"
+  biome-whitelist: []          # non-empty = only these biomes allowed
+  ground-blacklist:            # never land standing on these
+    - "LAVA"
+    - "MAGMA_BLOCK"
+    - "CACTUS"
+    - "FIRE"
+    - "SOUL_FIRE"
+    - "CAMPFIRE"
+    - "SOUL_CAMPFIRE"
+    - "SWEET_BERRY_BUSH"
+    - "POWDER_SNOW"
+    - "POINTED_DRIPSTONE"
+    - "WITHER_ROSE"
+    - "WATER"
+  world-blacklist: []          # destination worlds RTP refuses
+
+homes:
+  default-limit: 1
+  limits:                      # permission lotus.homes.<key>, highest wins
+    guest: 1
+    friend: 2
+    vip: 5
+    admin: 5
+  world-blacklist: []          # cannot /sethome in these worlds
+  allow-in-lobby: false
+  name-max-length: 16          # a-z 0-9 _ - only
+  teleport-cooldown-seconds: 0
+
+back:
+  cooldown-seconds: 60
+  expire-seconds: 0            # 0 = back point never expires
+
+tpa:
+  timeout-seconds: 60
+  cooldown-seconds: 0
+
+daily:
+  # Own claim streak (LotusSkills login streak is separate and
+  # pays its own Coins + weekly key + monthly item).
+  # Rewards are normal-preset bases, scaled by the difficulty coins
+  # multiplier (super-easy x2: day 1 pays 400). Message shows scaled pay.
+  # Exact 30-day total at base: days 1-6 sum 3,800 + days 7-13
+  # 7 x 2,000 + days 14-20 7 x 3,000 + days 21-29 9 x 4,500
+  # + day 30 7,500 = 86,800 base (173,600 super-easy).
+  timezone: "UTC"
+  rewards: [200, 300, 450, 650, 900, 1300, 2000]
+  # Per-day table: overrides rewards for that day and above until
+  # the next table day, so long streaks keep growing.
+  rewards-table:
+    14: 3000
+    21: 4500
+    30: 7500
+
+# Ranks: highest weight whose permission the player has wins.
+# LuckPerms: give the group the lotus.rank.<name> node. No LuckPerms
+# compile dependency needed. Lowest rank = fallback for everyone.
+ranks:
+  - {name: "owner",  prefix: "&c&l[OWNER]",  permission: "lotus.rank.owner",  weight: 100}
+  - {name: "admin",  prefix: "&c&l[ADMIN]",  permission: "lotus.rank.admin",  weight: 80}
+  - {name: "vip",  prefix: "&d&l[VIP]", permission: "lotus.rank.vip",  weight: 60}
+  - {name: "friend", prefix: "&a&l[FRIEND]", permission: "lotus.rank.friend", weight: 50}
+  - {name: "member", prefix: "&a[MEMBER]",  permission: "lotus.rank.member", weight: 40}
+  - {name: "guest",  prefix: "&7[GUEST]",    permission: "lotus.rank.guest",  weight: 10}
+
+# Rank by player, no permission plugin needed: name (or UUID) -> rank
+# name, matched case-insensitively. Works beside the permission nodes
+# above: the highest-weight rank held either way wins, so an assignment
+# never demotes an owner/admin. Delete a line to unassign.
+rank-assignments:
+  # ExampleName: "friend"
+
+presentation:
+  enabled: true                # legacy master switch for chat/tab/sidebar
+  refresh-ticks: 40            # legacy; intervals.sidebar-ticks wins
+  chat: true                   # legacy; features.chat also applies
+  # Chat renders from a main-thread snapshot of each player (level,
+  # rank, coins, ping, world) refreshed every intervals.sidebar-ticks,
+  # so those values can lag by that much; the async chat thread never
+  # reads live player state.
+  # Compact SkyBlock presentation: &b level, rank prefix, white
+  # name/message. Join/leave replace the vanilla yellow lines;
+  # blank join/leave format hides that line entirely.
+  join-leave-messages: true
+  # Same identity in chat, tab, nametag, join/leave, death and the
+  # sidebar level/rank lines: &b[level] rank-prefix &fName.
+  join-format: "&a+ &b[{level}] {rank} &f{name}"
+  leave-format: "&c- &b[{level}] {rank} &f{name}"
+  chat-format: "&b[{level}] {rank} &f{name}&7: &f{message}"
+  tab-format: "&b[{level}] {rank} &f{name}"
+  # Above-head nametag, SkyBlock style. Split at {name}: the part
+  # before it is the scoreboard-team prefix, the part after it the
+  # suffix, so text after {name} (e.g. " &d❤") renders after the
+  # name. Teams also sort the tab list: owner first, then rank
+  # weight, then higher level, then name.
+  nametag: true                # legacy-style; features.nametag also applies
+  nametag-format: "&b[{level}] {rank} &f{name}"
+  tab-header:
+    - "&d&l✦ LOTUS ✦"
+  tab-footer:
+    - "&7Online: &a{online}"
+  sidebar: true                # legacy; features.sidebar also applies
+  sidebar-title: "&d&l✦ LOTUS ✦"
+  sidebar-hide-numbers: true  # blank score numbers (Paper 1.20.3+ clients)
+  sidebar-max-lines: 15
+  # Sidebar clock zone for {date}/{time} only (Java ZoneId).
+  # Separate from daily.timezone, which sets the daily claim
+  # day: changing this clock never moves a claim. Bad value =
+  # console WARN + Asia/Tehran.
+  timezone: "Asia/Tehran"
+  # Sidebar: date+time, location, purse, level, rank, players+
+  # ping, live daily objective, footer; blank lines separate
+  # the blocks (no separator bars). Placeholders:
+  # {date} {time} {world} {coins} {coins_exact} {coins_sidebar}
+  # (exact comma purse under 100M, compact above) {level} {rank}
+  # {online} {ping} {ping_colored} {objective} {daily}
+  # {difficulty} {name}. {objective} is the whole daily line
+  # (ready / claimed + streak); {daily} is just its state, for
+  # custom lines that label it themselves. Footer is plain
+  # text: set the last line to your server address if you
+  # prefer that over /lotus menu.
+  # Lines update in place (fixed entry keys, team prefixes), so
+  # a changing ping/purse never flickers the whole panel.
+  sidebar-lines:
+    - "&7{date} &8· &7{time}"
+    - "&f⏣ &a{world}"
+    - ""
+    - "&7Purse: &6&l{coins_sidebar} &6Coins"
+    - "&7Level: &6&l{level}"
+    - "&7Rank: {rank}"
+    - ""
+    - "&7Players: &a{online} &8· &7Ping: {ping_colored} &7ms"
+    - ""
+    - "{objective}"
+    - ""
+    - "&e/lotus menu"
+  death-messages: true         # legacy; features.death-messages also applies
+  death-format: "&c☠ &b[{level}] {rank} &f{name} &7· &f{detail}"
+
+# Sound names are Bukkit Sound enum names. Blank string disables one sound.
+# Per-sound form:  join: {name: "ENTITY_PLAYER_LEVELUP", volume: 1.0, pitch: 1.0}
+sounds:
+  enabled: true
+  volume: 1.0
+  pitch: 1.0
+  join: "ENTITY_PLAYER_LEVELUP"
+  lobby: "ENTITY_ENDERMAN_TELEPORT"
+  rtp: "ENTITY_ENDERMAN_TELEPORT"
+  daily: "ENTITY_PLAYER_LEVELUP"
+  click: "UI_BUTTON_CLICK"
+  error: "ENTITY_VILLAGER_NO"
+  claim: "BLOCK_NOTE_BLOCK_PLING"
+  npc-click: "UI_BUTTON_CLICK"
+  lobby-setup: "UI_BUTTON_CLICK"
+  home: "ENTITY_ENDERMAN_TELEPORT"
+  back: "ENTITY_ENDERMAN_TELEPORT"
+  tpa: "ENTITY_EXPERIENCE_ORB_PICKUP"
+
+# Optional titles (welcome title lives under lobby.*). Blank title = off.
+# Timings reuse lobby.welcome-title-fade-in/stay/fade-out.
+titles:
+  enabled: true
+  lobby: {title: "", subtitle: ""}
+  rtp: {title: "", subtitle: ""}
+  daily: {title: "", subtitle: ""}
+
+rules:
+  - "&d&l✦ LOTUS RULES ✦"
+  - "&e1. &fNo griefing or stealing."
+  - "&e2. &fNo hacks, dupes or exploits."
+  - "&e3. &fBe kind. Small server, friends first."
+  - "&e4. &fClaim: &e/lotus claim pos1&f, &epos2&f, &ebuy"
+
+# Boss GUI (moved from LotusShop; same keys, so a migrated shop
+# config drops in unchanged). Back 45 = /lotus menu, Close 53.
+gui:
+  titles:
+    boss: "&c&l✦ LOTUS BOSS ✦"
+  # Double-click / macro guard on summon (ms, 0 = off).
+  click-cooldown-ms: 300
+
+# Worlds where the boss is blocked (case-insensitive, [] = nowhere).
+world-blacklists:
+  boss: []
+
+boss:
+  # /lotus boss GUI: pick Lotus Warden or Lotus Wither (one boss
+  # at a time server-wide, fades after 30 minutes).
+  name: "&d&lLotus Warden"
+  # Fallback when the GUI pick does not exist on this version:
+  # first entity type that exists wins.
+  entity-preference: [WARDEN, WITHER, ELDER_GUARDIAN]
+  hp-base: 300
+  # Extra HP per extra nearby player (0 = flat HP, mod default).
+  hp-per-extra-player: 0
+  radius: 32
+  cooldown-hours: 20
+  # Or set cooldown-minutes instead (wins over cooldown-hours).
+  # reward-radius: 0 = every qualified fighter is paid, online or
+  # not. Above 0, only fighters inside it at the kill split.
+  reward-radius: 0
+  # Base pool (normal preset), scaled by the difficulty coins
+  # multiplier, then split BY DAMAGE DEALT (largest-remainder
+  # shares sum to the pool exactly; Coin Boost adds on top).
+  # Solo super-easy = 24,000 Coins before Coin Boost.
+  reward-pool: 12000
+  # Level XP per qualified fighter (0 = none, mod default).
+  level-xp: 0
+  # false = only the top damage dealer gets a Common Crate Key
+  # (mod default); true = every key-eligible fighter. Minted by
+  # LotusChance when installed; without it no key (Coins paid).
+  crate-key-each: false
+  # A fighter must deal at least this percent of
+  # max(boss max HP, all credited player damage; overkill capped)
+  # to earn Coins or the key - default 1% of 300 HP = 3 damage.
+  # Bystanders/AFK/one-tap alts get nothing. 0 = any damage.
+  # Summoning sets the summoner's cooldown; taking a reward sets
+  # a non-summoner's cooldown if it was not already running
+  # (whoever summoned; an already-running cooldown is not
+  # extended, and Coins still pay). A key is paid only once per
+  # cooldown per player (the summoner of this boss always may
+  # take theirs) and only to an online fighter: if the top
+  # fighter is offline or on cooldown, no key is paid at all
+  # (crate-key-each: each eligible online fighter). Rotating alt
+  # summoners cannot farm keys for the same accounts.
+  min-damage-percent: 1

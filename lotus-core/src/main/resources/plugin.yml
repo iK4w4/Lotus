@@ -1,0 +1,157 @@
+name: LotusCore
+version: '${project.version}'
+main: io.github.ik4w4.lotus.core.LotusCorePlugin
+api-version: '${lotus.api.version}'
+author: iK4w4
+description: Coins economy, Level, SQLite data, menu GUI and module API
+softdepend: [Vault, LuckPerms, PlaceholderAPI, AuthMe, EasyAuth, nLogin, LoginSecurity, JPremium, FastLogin, LibreLogin, CrazyLogin, UserLogin, xAuth, OpeNLogin, Essentials, CMI]
+commands:
+  balance:
+    description: Check a Coins balance (alias of /lotus balance)
+    aliases: [bal, purse]
+    usage: /lotus balance [player]
+  pay:
+    description: Send Coins to a player (alias of /lotus pay)
+    usage: /lotus pay <player> <amount>
+  lotus:
+    description: Lotus menu, help, economy, level, difficulty and admin
+    usage: /lotus [menu|balance|pay|level|help|version|eco|player|difficulty|broadcast|reload|config]
+  level:
+    description: Open Level roadmap GUI (alias of /lotus level)
+    aliases: [levels]
+    usage: /lotus level [info|player]
+  menu:
+    description: Open the Lotus menu (alias of /lotus menu)
+    usage: /lotus menu
+permissions:
+  # Everyone: player commands across the whole suite. Default true, so
+  # a fresh server works with no permission plugin at all. Revoke per
+  # group in LuckPerms (explicit false) if a rank must not have it.
+  lotus.player:
+    description: All Lotus player commands (Core, Skills, Shop, World, Enchants, Chance, Pets)
+    default: true
+    children:
+      lotus.use: true
+      lotus.skills.use: true
+      lotus.shop.use: true
+      lotus.world.use: true
+      lotus.enchants.use: true
+      lotus.chance.use: true
+      lotus.chance.gamble: true
+      lotus.pets.use: true
+      lotus.homes.guest: true
+  lotus.use:
+    description: Use LotusCore player commands (menu, balance, pay, level)
+    default: true
+    children:
+      lotus.menu: true
+      lotus.balance: true
+      lotus.pay: true
+      lotus.level: true
+  # Admin: every admin node across the suite. Default op only; no
+  # admin node ever defaults to true.
+  lotus.admin:
+    description: All Lotus admin commands across the suite
+    default: op
+    children:
+      lotus.use: true
+      lotus.skills.use: true
+      lotus.shop.use: true
+      lotus.world.use: true
+      lotus.enchants.use: true
+      lotus.chance.use: true
+      lotus.chance.gamble: true
+      lotus.pets.use: true
+      lotus.skills.admin: true
+      lotus.shop.admin: true
+      lotus.world.admin: true
+      lotus.enchants.admin: true
+      lotus.chance.admin: true
+      lotus.pets.admin: true
+      lotus.balance.others: true
+      lotus.level.others: true
+      lotus.claim.bypass: true
+      lotus.homes.admin: true
+      lotus.admin.eco: true
+      lotus.admin.player: true
+      lotus.admin.difficulty: true
+      lotus.admin.broadcast: true
+      lotus.admin.reload: true
+      lotus.admin.config: true
+      lotus.admin.preset: true
+      lotus.admin.setup: true
+      lotus.admin.features: true
+      lotus.admin.item: true
+      lotus.admin.level: true
+  lotus.balance.others:
+    description: Check other players' balances
+    default: op
+  lotus.level.others:
+    description: Check other players' levels
+    default: op
+  # Rank flags for LotusWorld chat/tab. Default false on purpose:
+  # undeclared nodes pass for ops, which would make every op display
+  # as the highest rank. Grant them through LuckPerms groups.
+  lotus.rank.guest:
+    description: Guest rank flag (LotusWorld display)
+    default: false
+  lotus.rank.member:
+    description: Member rank flag (LuckPerms preset group)
+    default: false
+  lotus.rank.friend:
+    description: Friend rank flag (LotusWorld display)
+    default: false
+  lotus.rank.vip:
+    description: VIP rank flag (LotusWorld display)
+    default: false
+  lotus.rank.admin:
+    description: Admin rank flag (LotusWorld display)
+    default: false
+  lotus.rank.owner:
+    description: Owner rank flag (LotusWorld display)
+    default: false
+  lotus.menu:
+    description: LotusCore player command (menu)
+    default: true
+  lotus.balance:
+    description: LotusCore player command (balance)
+    default: true
+  lotus.pay:
+    description: LotusCore player command (pay)
+    default: true
+  lotus.level:
+    description: LotusCore player command (level)
+    default: true
+  lotus.admin.eco:
+    description: LotusCore admin branch (eco)
+    default: op
+  lotus.admin.player:
+    description: LotusCore admin branch (player)
+    default: op
+  lotus.admin.difficulty:
+    description: LotusCore admin branch (difficulty)
+    default: op
+  lotus.admin.broadcast:
+    description: LotusCore admin branch (broadcast)
+    default: op
+  lotus.admin.reload:
+    description: LotusCore admin branch (reload)
+    default: op
+  lotus.admin.config:
+    description: LotusCore admin branch (config)
+    default: op
+  lotus.admin.preset:
+    description: LotusCore admin branch (preset)
+    default: op
+  lotus.admin.setup:
+    description: LotusCore admin branch (setup)
+    default: op
+  lotus.admin.features:
+    description: LotusCore admin branch (features)
+    default: op
+  lotus.admin.item:
+    description: LotusCore admin branch (item)
+    default: op
+  lotus.admin.level:
+    description: LotusCore admin branch (level)
+    default: op

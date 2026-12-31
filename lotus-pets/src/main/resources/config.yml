@@ -1,0 +1,119 @@
+# LotusPets config. Pet prices are normal-preset base values,
+# scaled by difficulty shop-price (super-easy 0.75, easy 0.9,
+# normal 1, hard 1.25) like every coin cost.
+# Split out of LotusShop: first enable migrates these sections from
+# plugins/LotusShop/config.yml and owned/active pets from shop.db.
+# No telemetry, no auto-download, no auto-update.
+# Text supports & colour codes and &#RRGGBB hex everywhere.
+# Live reload: /lotus pets admin reload (lotus.pets.admin).
+
+# Config schema version, migrated automatically by LotusCore.
+# Do not edit by hand.
+config-version: 1
+
+commands:
+  short-aliases: true
+
+features:
+  pets: true
+
+world-blacklists:
+  pets: []
+
+gui:
+  titles:
+    pets: "&d&l✦ PETS ✦"
+  filler:
+    border: BLACK_STAINED_GLASS_PANE
+    checker: GRAY_STAINED_GLASS_PANE
+    corner: PINK_STAINED_GLASS_PANE # corners 0/8; 45 Back, 53 Close barrier
+    name: " "
+  sounds:
+    click: {sound: UI_BUTTON_CLICK, volume: 0.6, pitch: 1.2}
+    pet: {sound: ENTITY_EXPERIENCE_ORB_PICKUP, volume: 0.7, pitch: 1.4}
+    error: {sound: ENTITY_VILLAGER_NO, volume: 0.7, pitch: 1.0}
+  click-cooldown-ms: 300
+
+pets:
+  # Base prices; charge scales by difficulty shop-price.
+  # Cosmetic pets: invulnerable, cannot die, no collision,
+  # pickup or breeding, never fight for you.
+  invulnerable: true
+  # Only used if invulnerable is set false above:
+  # false = players cannot damage Lotus pets (owner included).
+  friendly-fire: false
+  # Legacy fallback if a pet somehow dies while invulnerable off.
+  respawn-cooldown-seconds: 60
+  name:
+    # Short plate: the pet floats beside its owner, so the
+    # owner name is redundant and made the tag huge up close.
+    format: "&d{pet}"
+    # true = short name always visible, so you can always spot
+    # your pet. false = only when looking straight at it.
+    visible: true
+  # Per-player noise toggle in the GUI (/lotus pets noise);
+  # this is the default for players who never toggled.
+  noise:
+    default-on: false
+  # Natural velocity follow, updated every tick: the pet
+  # runs/flies to an anchor right+forward of the owner with
+  # real physics and leg/wing animation (vanilla goals are
+  # removed, so it can never wander or escape). No teleport
+  # along the way: teleport is rescue/recall/spawn only.
+  # Ground pets (wolf/cat/fox) stay on their own ground and
+  # do not copy your jump; parrot/allay hover, the axolotl
+  # hovers on land and swims beside you in water. Hover
+  # height follows a filtered owner Y, so a jump barely
+  # moves it. A ground pet sits after you stand still.
+  follow:
+    enabled: true
+    # Teleport to the anchor only past this owner distance
+    # (blocks), on world change, or when truly stuck.
+    teleport-distance: 14.0
+    # Anchor offset from the owner (blocks): right + forward.
+    # Default distance 2.33 blocks, 45 degrees right of view
+    # centre: peripheral at FOV 70, clear of the crosshair.
+    # The anchor yaw turns at anchor-turn-speed deg/tick, so
+    # it arcs around on a turn instead of whipping rigidly.
+    right: 1.65
+    forward: 1.65
+    anchor-turn-speed: 6.0
+    # Hover height above owner feet: parrot/allay hover;
+    # swim-hover is the axolotl hover on land (in water it
+    # floats at filtered owner Y + 0.1 instead).
+    hover: 1.05
+    swim-hover: 0.9
+    # Idle bob for hover pets (0 amplitude = off).
+    bob-amplitude: 0.05
+    bob-period-ticks: 60
+    # Ground speed cap and flyer speed cap (blocks/tick),
+    # acceleration limit (blocks/tick^2), facing turn
+    # (deg/tick), settle radius (blocks, pet holds still
+    # inside it), hover-Y filter strength, and seconds of
+    # owner stillness before a ground pet sits (0 = never).
+    max-speed: 0.42
+    flyer-speed: 0.50
+    accel: 0.08
+    turn-speed: 10.0
+    settle-radius: 0.35
+    y-filter: 0.04
+    sit-after-seconds: 20
+  # Right-clicking your pet: hearts + sound, this cooldown (ms).
+  # Vanilla interaction (bucket/leash/feed/ride) stays refused.
+  interact-cooldown-ms: 1500
+  # Per-player particles toggle in the GUI
+  # (/lotus pets particles); enabled is the default for players
+  # who never toggled. Type is a Bukkit Particle name.
+  particles:
+    enabled: true
+    type: HEART
+    count: 3
+    interval-ticks: 20
+  list:
+    - {id: wolf, name: "&f&lWolf", entity: WOLF, price: 3000, icon: BONE, desc: "Loyal companion."}
+    - {id: cat, name: "&e&lCat", entity: CAT, price: 3000, icon: COD, desc: "Scares creepers."}
+    - {id: parrot, name: "&a&lParrot", entity: PARROT, price: 4000, icon: COOKIE, desc: "Colourful companion."}
+    - {id: fox, name: "&6&lFox", entity: FOX, price: 4000, icon: SWEET_BERRIES, desc: "Cute and sneaky."}
+    - {id: axolotl, name: "&d&lAxolotl", entity: AXOLOTL, price: 5000, icon: TROPICAL_FISH, desc: "Water companion."}
+    - {id: allay, name: "&b&lAllay", entity: ALLAY, price: 8000, icon: AMETHYST_SHARD, desc: "Flying companion."}
+

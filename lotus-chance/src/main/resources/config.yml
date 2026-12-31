@@ -1,0 +1,315 @@
+# LotusChance config. All prices/rewards here, nothing hardcoded.
+# Split out of LotusShop: first enable migrates these sections from
+# plugins/LotusShop/config.yml when present. Crate coin rewards
+# are NORMAL-preset base values scaled by the LotusCore
+# difficulty coins multiplier (Coin Boost perk adds on top when
+# LotusShop is installed). Gambling bets/payouts are NEVER scaled.
+# No telemetry, no auto-download, no auto-update.
+# Text supports & colour codes and &#RRGGBB hex everywhere.
+# Live reload: /lotus chance admin reload (lotus.chance.admin).
+
+# Config schema version, migrated automatically by LotusCore.
+# Do not edit by hand.
+config-version: 1
+
+commands:
+  short-aliases: true
+
+# Both toggle layers apply: these AND crates.enabled /
+# gamble.enabled (+ their world blacklists) must all allow.
+features:
+  crate: true
+  gamble: true
+
+world-blacklists:
+  crate: []
+  gamble: []
+
+gui:
+  titles:
+    crate: "&d&l✦ LOTUS CRATE ✦"
+    crate-anim: "&d&l✦ LOTUS CRATE ✦"
+    crate-result: "&d&l✦ LOTUS CRATE ✦"
+    gamble: "&c&l✦ GAMBLE ✦"
+  filler:
+    # Global frame: black border, uniform dark-gray inner fill
+    # (checker), purple corners 0/8 only (45 = Back arrow,
+    # 53 = Close barrier); every GUI slot filled.
+    border: BLACK_STAINED_GLASS_PANE
+    checker: GRAY_STAINED_GLASS_PANE
+    corner: PURPLE_STAINED_GLASS_PANE
+    name: " "
+  # Sound names are Bukkit Sound enum names; bad names fall back + WARN.
+  sounds:
+    click: {sound: UI_BUTTON_CLICK, volume: 0.6, pitch: 1.2}
+    buy: {sound: ENTITY_EXPERIENCE_ORB_PICKUP, volume: 0.7, pitch: 1.4}
+    crate-spin: {sound: UI_BUTTON_CLICK, volume: 0.6, pitch: 1.0}
+    crate-win: {sound: ENTITY_PLAYER_LEVELUP, volume: 0.8, pitch: 1.2}
+    # Plain (non-profit) crate result: neutral, no celebration.
+    crate-plain: {sound: UI_BUTTON_CLICK, volume: 0.6, pitch: 0.9}
+    gamble-win: {sound: ENTITY_PLAYER_LEVELUP, volume: 0.8, pitch: 1.2}
+    gamble-lose: {sound: ENTITY_VILLAGER_NO, volume: 0.7, pitch: 1.0}
+    error: {sound: ENTITY_VILLAGER_NO, volume: 0.7, pitch: 1.0}
+  # Double-click / macro guard on money actions (ms, 0 = off).
+  click-cooldown-ms: 300
+  back:
+    name: "&e← Back to {destination}"
+    lore: ["&e▶ Click to go back"]
+  purse:
+    name: "&6&lPurse"
+    lore:
+      - "&7Balance: &6{coins} Coins"
+      - "&7Discount: &a{discount}%"
+  # Crate GUI text, wired into the tier hub/tier/animation/result
+  # pages (titles above: {tier} {keys} {player} for crate titles,
+  # {game} {player} for gamble; without a placeholder the tier or
+  # game name is appended). Placeholders: {keys} {keys-after} {ev}
+  # {pity-ev} {chance} {one-in} {rarity} {coins} {value} {amount}
+  # {reward} {tier} {key} {player} {key-price} {net} {rtp}
+  # {house-edge} {profit-hit} {profit-one-in} {median} {house-100}
+  # {jackpot-chance} {jackpot-one-in} {opens} {session-net}
+  # {today-net}. Odds lines are appended automatically when a
+  # template omits {one-in}/{profit-hit}, so disclosure cannot be
+  # lost by an old config. Numbers are
+  # comma-grouped (1,300). Missing keys in an old config use the
+  # built-in defaults, so nothing here is required.
+  crate:
+    center-material: ENDER_CHEST
+    center-name: "&d&l✦ LOTUS CRATE ✦"
+    loot-lore:
+      - "&7Chance: &f{chance}% &7({one-in})"
+      - "&7Coins: &6{coins}"
+      - "&7Value: &6{value} Coins"
+    open-material: EMERALD
+    open-disabled-material: RED_STAINED_GLASS_PANE
+    open-name: "&a&lOpen Crate"
+    # Shift-click + click lines are appended by the GUI (click last).
+    open-lore:
+      - "&7Cost: &d1 Key"
+      - "&7Keys left after: &d{keys-after}"
+    open-again-name: "&a&lOpen Again"
+    no-keys-name: "&c&lNo Crate Keys"
+    no-keys-lore:
+      - "&c✖ No Crate Keys"
+      - "&7Earn from skill levels"
+      - "&7and boss rewards"
+    # YOU WON + crate-win sound only when value > key price.
+    won-line: "&a✔ YOU WON"
+    won-lore:
+      - "&a✔ YOU WON"
+      - "&7Chance: &f{chance}% &7({one-in})"
+      - "&7Value: &6{value} Coins"
+      - "&7Key price: &6{key-price} Coins"
+      - "&7Net: &a{net} Coins"
+    # Plain result (value <= key price): no win language.
+    plain-line: "&7Result"
+    plain-lore:
+      - "&7Result"
+      - "&7Chance: &f{chance}% &7({one-in})"
+      - "&7Value: &6{value} Coins"
+      - "&7Key price: &6{key-price} Coins"
+      - "&7Net: &c{net} Coins"
+    rolling-line: "&7Rolling..."
+    close-name: "&c✖ Close"
+    close-lore: ["&e▶ Click to close"]
+
+crate:
+  animation:
+    steps: 10
+    period-ticks: 4
+  # After a win the result GUI always offers Open Again (keys left),
+  # Back and Close. auto-reopen also returns to the crate page by
+  # itself after the delay when keys remain. The key is identified
+  # only by its PDC tag (lotus:crate_key): it cannot be placed,
+  # crafted with, or renamed in an anvil, and a renamed plain
+  # tripwire hook is never a key. Right-clicking a key opens this GUI.
+  auto-reopen: false
+  auto-reopen-delay-ticks: 60
+  key:
+    material: TRIPWIRE_HOOK
+    name: "&f&lCommon Crate Key"
+    lore: ["&7Opens the Common Crate.", "&e▶ Right-click: open crates"]
+  # High variance: 80% small, 12% rare, 5% epic, 2% legendary,
+  # 0.9% mythic, 0.1% jackpot entry. Coin rewards scale by the
+  # difficulty coins multiplier; item rewards/item-value do not.
+  # EV at normal: 1496.25 (pity-adjusted 1497.58 at pity 30).
+  # Every entry pays a useful item too (XP bottles / Golden
+  # Apple at the low end); item-value = sell value, and every
+  # item is shop-stocked so its sell payout is capped near
+  # item-value - no buy-key/open/sell loop (docs/REWARDS.md).
+  # Key price = ceil(1.08 x pity EV / 10) x 10 = 1620, RTP 92.4%:
+  # price is above average return, expected profit is negative.
+  # Existing servers keep their own crate.loot table and keys.
+  loot:
+    - {id: common_small_a, rarity: COMMON, chance: 35, coins: 125, material: EXPERIENCE_BOTTLE, amount: 4, item-value: 25, name: "125 Coins + 4 XP Bottles"}
+    - {id: common_small_b, rarity: COMMON, chance: 20, coins: 35, material: GOLDEN_APPLE, amount: 1, item-value: 340, name: "35 Coins + Golden Apple"}
+    - {id: common_small_c, rarity: COMMON, chance: 25, coins: 500, material: EXPERIENCE_BOTTLE, amount: 10, item-value: 25, name: "500 Coins + 10 XP Bottles"}
+    - {id: common_rare, rarity: RARE, chance: 12, coins: 1820, material: DIAMOND, amount: 1, item-value: 280, name: "1,820 Coins + Diamond"}
+    - {id: common_epic, rarity: EPIC, chance: 5, coins: 4050, material: SHULKER_SHELL, amount: 1, item-value: 750, name: "4,050 Coins + Shulker Shell"}
+    - {id: common_legendary, rarity: LEGENDARY, chance: 2, coins: 9750, material: SHULKER_SHELL, amount: 1, item-value: 750, name: "9,750 Coins + Shulker Shell"}
+    - {id: common_mythic, rarity: MYTHIC, chance: 0.9, coins: 21375, material: TOTEM_OF_UNDYING, amount: 1, item-value: 5625, name: "21,375 Coins + Totem"}
+    - {id: common_jackpot, rarity: MYTHIC, chance: 0.1, coins: 195940, material: ENCHANTED_GOLDEN_APPLE, amount: 1, item-value: 14060, name: "JACKPOT 195,940 + God Apple"}
+
+# Tiered crates (/lotus crate hub: Common/Rare/Epic/Legendary/
+# Mythic/Divine). Common loot stays the crate.loot table above
+# and legacy Crate Keys count as Common keys (no key loss on
+# upgrade). Other tiers use built-in tables unless
+# crates.tiers.<id>.loot overrides them (same entry format;
+# chances should sum to 100, otherwise rolls/%/EV normalise).
+# High variance, weak/long pity, key RTP about 92.6%:
+#   Common    EV 1,496.25   pity30 1,497.58   price 1,620
+#   Rare      EV 4,643.5    pity30 4,647.67   price 5,020
+#   Epic      EV 14,812.5   pity25 14,853.21  price 16,050
+#   Legendary EV 46,499.5   pity20 46,894.74  price 50,650
+#   Mythic    EV 147,105    pity15 151,027.94 price 163,120
+#   Divine    EV 470,898.125 pity12 496,311.37 price 536,020
+# Every tier: 80% small, 12% rare, 5% epic, 2% legendary,
+# 0.9% mythic, 0.1% jackpot entry (~140x tier EV). Rare+ = 20%.
+# Pity: after pity-threshold-1 consecutive non-rare opens, the
+# next open is guaranteed rare-or-better (0 = off).
+# Duplicate protection converts a duplicate item part to Coins
+# at exactly its item value, so EV is unchanged. Exchange:
+# upgrade-cost lower -> 1 higher, 1 higher -> downgrade-yield
+# lower (both lose EV, no exchange loop). Shift-click buys,
+# opens and exchanges x10.
+crates:
+  enabled: true
+  duplicate-protection: true
+  upgrade-cost: 4
+  downgrade-yield: 3
+  # Buy keys: price = ceil(multiplier x pity EV / 10) x 10,
+  # always above EV (expected profit negative). Floors are
+  # minimums per tier. Multiplier is clamped to at least 1.05.
+  key-price-multiplier: 1.08
+  key-prices: {common: 0, rare: 0, epic: 0, legendary: 0, mythic: 0, divine: 0}
+  tiers:
+    common:
+      enabled: true
+      name: "&f&lCommon Crate"
+      icon: CHEST
+      pity-threshold: 30
+      key: {material: TRIPWIRE_HOOK, name: "&f&lCommon Crate Key"}
+    rare:
+      enabled: true
+      name: "&9&lRare Crate"
+      icon: BLUE_SHULKER_BOX
+      pity-threshold: 30
+      key: {material: TRIPWIRE_HOOK, name: "&9&lRare Crate Key"}
+      # loot: built-in Rare table EV 4,643.5 (see ChanceConfig)
+    epic:
+      enabled: true
+      name: "&5&lEpic Crate"
+      icon: PURPLE_SHULKER_BOX
+      pity-threshold: 25
+      key: {material: TRIPWIRE_HOOK, name: "&5&lEpic Crate Key"}
+      # loot: built-in Epic table EV 14,812.5 (see ChanceConfig)
+    legendary:
+      enabled: true
+      name: "&6&lLegendary Crate"
+      icon: ORANGE_SHULKER_BOX
+      pity-threshold: 20
+      key: {material: TRIPWIRE_HOOK, name: "&6&lLegendary Crate Key"}
+      # loot: built-in Legendary table EV 46,499.5
+    mythic:
+      enabled: true
+      name: "&d&lMythic Crate"
+      icon: MAGENTA_SHULKER_BOX
+      pity-threshold: 15
+      key: {material: TRIPWIRE_HOOK, name: "&d&lMythic Crate Key"}
+      # loot: built-in Mythic table EV 147,105
+    divine:
+      enabled: true
+      name: "&b&lDivine Crate"
+      icon: BEACON
+      pity-threshold: 12
+      key: {material: TRIPWIRE_HOOK, name: "&b&lDivine Crate Key"}
+      # loot: built-in Divine table EV 470,898.125
+
+# Gambling (/lotus gamble, permission lotus.chance.gamble).
+# In-game Coins only: no real money, no purchases, no cash-out.
+# Bets/payouts are NEVER difficulty-scaled, Coin Boost never
+# applies. High variance: most plays lose the whole bet, rare
+# plays win huge. RTP about 92-97%, never balanced/safe:
+#   Coin Flip: true 50/50, pays x1.90. Base RTP 95%;
+#     streak protection lifts it to 95.098% (below).
+#   Dice exactly 7 / any double: win 6/36 = 16.667%,
+#     pays x5.70. RTP 95%, edge 5%.
+#   Slots triples only (pairs pay 0): x3/x8/x30/x300,
+#     P(any win) 10%, P(Lotus x300) 0.1%. RTP 94.8%.
+#   Roulette one of 7/13/21: win 1/37 = 2.703%, pays x35.
+#     RTP 94.595%, edge 5.405%.
+#   Jackpot: win 1%, 95% of each bet feeds the pool, winner
+#     takes pool + own contribution, pool reseeds. Long-run
+#     RTP = 95% + seed x 1% / bet (97% at 500, 95.1% at
+#     10,000); live one-bet RTP is shown in the GUI.
+# Admin toggle per game: enabled: false here, or live with
+# /lotus chance admin gamble <game> on|off (persisted, wins
+# over this file). Daily limits refuse a bet that could pass
+# today's net-loss or wagered total (0 = no limit).
+gamble:
+  enabled: true
+  world-blacklist: []
+  daily-loss-limit: 50000
+  daily-wager-limit: 250000
+  # Fixed bet presets (GUI shows the highest 7 every game accepts
+  # at your wealth) plus percent-of-balance presets. On load both
+  # lists merge with the built-in lists, so an old short list in a
+  # live config gains the high presets in memory (file untouched).
+  bet-presets: [100, 500, 1000, 5000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1000000000000]
+  bet-presets-percent: [0.1, 0.5, 1, 5, 10]
+  # Wealth scaling, every game: max bet = balance/10 (100M bal ->
+  # 10M max, roulette included), daily loss limit = wealth/2,
+  # daily wager limit = 5*wealth/2, where wealth for the daily
+  # limits is balance + today's net loss + open-bet exposure, so
+  # losing today never shrinks today's limit under recorded usage.
+  # The tiers below are a floor with the same ratios at each
+  # threshold (loss = 5x max bet, wager = 25x); on load they merge
+  # with the built-in scale, so an old live table stuck at max-bet
+  # 1000000 rises in memory (file untouched, custom higher rows
+  # kept). Display percent caps at 100 with exact used/limit shown.
+  # RTP is identical at every wealth; a bet whose best payout
+  # cannot fit under the 100T balance cap is refused before the
+  # roll, never clamped after a win. Daily limit 0 = off, and
+  # scaling never re-enables an off limit.
+  wealth-tiers:
+    - {balance: 1000000, max-bet: 100000, daily-loss-limit: 500000, daily-wager-limit: 2500000}
+    - {balance: 10000000, max-bet: 1000000, daily-loss-limit: 5000000, daily-wager-limit: 25000000}
+    - {balance: 100000000, max-bet: 10000000, daily-loss-limit: 50000000, daily-wager-limit: 250000000}
+    - {balance: 1000000000, max-bet: 100000000, daily-loss-limit: 500000000, daily-wager-limit: 2500000000}
+    - {balance: 10000000000, max-bet: 1000000000, daily-loss-limit: 5000000000, daily-wager-limit: 25000000000}
+    - {balance: 100000000000, max-bet: 10000000000, daily-loss-limit: 50000000000, daily-wager-limit: 250000000000}
+    - {balance: 1000000000000, max-bet: 100000000000, daily-loss-limit: 500000000000, daily-wager-limit: 2500000000000}
+    - {balance: 10000000000000, max-bet: 1000000000000, daily-loss-limit: 5000000000000, daily-wager-limit: 25000000000000}
+  animation:
+    steps: 10
+    period-ticks: 4
+  jackpot:
+    seed: 1000
+  # Coin Flip is true 50/50 Heads/Tails, pays x1.90 (base RTP
+  # 95%). After this many straight coin-flip losses, the next
+  # losing flip refunds up to the smallest bet that built the
+  # streak (never profit, never farmable by raising the bet).
+  # Long-run RTP at 8 = 95.0978%. 0 = off (plain 95%).
+  coinflip-streak-protection: 8
+  games:
+    coinflip: {enabled: true, min-bet: 100, max-bet: 10000, cooldown-seconds: 3}
+    dice: {enabled: true, min-bet: 100, max-bet: 10000, cooldown-seconds: 3}
+    slots: {enabled: true, min-bet: 100, max-bet: 10000, cooldown-seconds: 3}
+    roulette: {enabled: true, min-bet: 100, max-bet: 10000, cooldown-seconds: 3}
+    jackpot: {enabled: true, min-bet: 500, max-bet: 10000, cooldown-seconds: 3}
+
+# Responsible play (crates + gambling combined). Odds disclosure
+# is always on: every loot/game shows % + 1-in-X, tier cards show
+# profit-hit % (value > key price), median return and house keep
+# per 100 opens, spin frames sample the true chances, and
+# celebration (YOU WON / level-up sound) fires only on a real
+# profit. Session net (crates + gamble) shows in both hubs.
+# There is no autoplay; shift-click x10 stays and its summary
+# shows the batch net.
+responsible-play:
+  # Chat reality-check summary (session + today net) every N
+  # plays, crates and gamble combined. 0 = off.
+  reality-check-every-plays: 50
+  # Warn (lore + one chat warning per day) at this percent of
+  # gamble.daily-loss-limit / daily-wager-limit. 0 = off.
+  limit-warning-percent: 80

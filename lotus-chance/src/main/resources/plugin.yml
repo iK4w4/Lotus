@@ -1,0 +1,63 @@
+name: LotusChance
+version: '${project.version}'
+main: io.github.ik4w4.lotus.chance.LotusChancePlugin
+api-version: '${lotus.api.version}'
+author: iK4w4
+description: Tiered crates, gambling (in-game Coins only)
+depend: [LotusCore]
+softdepend: [LotusShop, LuckPerms]
+# Primary form is /lotus <sub> via the LotusCore router (crate,
+# gamble; admin: /lotus chance admin). Short aliases below run the
+# same executor (commands.short-aliases in config.yml).
+commands:
+  crate:
+    description: Open a crate with a Crate Key
+    usage: /lotus crate
+  gamble:
+    description: Gambling GUI (in-game Coins only)
+    usage: /lotus gamble
+  lotuschance:
+    description: LotusChance admin (same as /lotus chance admin)
+    usage: /lotus chance admin <key|crate|gamble|jackpot|reset|reload> ...
+permissions:
+  lotus.chance.use:
+    description: Use LotusChance player commands (/lotus crate)
+    default: true
+    children:
+      lotus.chance.crate: true
+  lotus.chance.gamble:
+    description: Use the LotusChance gambling GUI (/lotus gamble, in-game Coins only)
+    default: true
+  lotus.chance.admin:
+    description: Administer LotusChance (/lotus chance admin key/crate/gamble/jackpot/reset/reload)
+    default: op
+    children:
+      lotus.chance.use: true
+      lotus.chance.gamble: true
+      lotus.chance.admin.key: true
+      lotus.chance.admin.gamble: true
+      lotus.chance.admin.jackpot: true
+      lotus.chance.admin.crate: true
+      lotus.chance.admin.reset: true
+      lotus.chance.admin.reload: true
+  lotus.chance.crate:
+    description: Crates GUI and collect (crate)
+    default: true
+  lotus.chance.admin.key:
+    description: LotusChance admin (key)
+    default: op
+  lotus.chance.admin.gamble:
+    description: LotusChance admin (gamble)
+    default: op
+  lotus.chance.admin.jackpot:
+    description: LotusChance admin (jackpot)
+    default: op
+  lotus.chance.admin.crate:
+    description: LotusChance admin (crate)
+    default: op
+  lotus.chance.admin.reset:
+    description: LotusChance admin (reset)
+    default: op
+  lotus.chance.admin.reload:
+    description: LotusChance admin (reload)
+    default: op

@@ -1,0 +1,11 @@
+name: LotusHello
+version: 1.0.0
+main: com.example.lotushello.LotusHelloPlugin
+# Match the tier you compile against: 1.16 for classic, 1.20.5 for modern.
+api-version: '1.16'
+author: You
+description: Example Lotus addon - /lotus hello
+# Hard dependency: LotusCore loads first, API guaranteed at onEnable.
+depend: [LotusCore]
+# No top-level commands: /lotus hello is registered through the router.
+# Add a short alias command here only if you really want one.
