@@ -30,8 +30,9 @@ Pick files with the **same loader suffix**, never mix loaders.
 | NeoForge 26.3 / 26.4.1 | `neoforge-26.3` / `neoforge-26.4.1` |
 | Quilt 26.3 | `fabric-26.3` |
 
-Example: a Paper server downloads LotusCore `paper-modern` plus
-LotusPets `paper-modern`.
+Example: a Paper 26.4.1 server downloads
+`LotusCore-0.1.0-paper-modern.jar` plus `LotusPets-0.1.0-paper-modern.jar`.
+A Fabric 26.4.1 server downloads the `fabric-26.4.1` files plus Fabric API.
 
 ## Modules
 
